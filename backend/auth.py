@@ -1,4 +1,4 @@
-"""Session authentication for StudyFlow.
+"""Session authentication for Learnchive.
 
 Email accounts are the primary identity. A legacy password login remains
 available only while no email account exists, so an existing single-user
@@ -269,7 +269,7 @@ def _clear_session() -> None:
 def _unauthorized():
     if _is_api(request.path):
         response = failure(
-            "请先登录 StudyFlow。",
+            "请先登录 Learnchive。",
             code="AUTH_REQUIRED",
             status=401,
         )

@@ -1,16 +1,24 @@
-# StudyFlow
+# Learnchive
 
-> 当前发布版本：`1.1.1`
+> 当前发布版本：`2.0.0`
 >
-> 从 v1.1.0 升级：见 [v1.1.1 升级说明](docs/UPGRADE_v1.1.1.md)
+> 从 v1.1.1 升级：见 [v2.0.0 升级说明](docs/UPGRADE_v2.0.0.md)
 >
-> AI 智能学习管理平台 · MVP（约 70% 完成度）
+> AI 智能学习管理平台 · Learnchive v2.0.0
 
-StudyFlow 是一个面向中学生的全栈学习工作台：把作业规划、成绩分析、英语 AI 工具、笔记数字化、专注计时、闪卡复习和每日报告放进同一个轻量应用。
+Learnchive 是一个面向中学生的全栈学习工作台：把作业规划、成绩分析、英语 AI 工具、笔记数字化、专注计时、闪卡复习和每日报告放进同一个轻量应用。
+
+### v2.0.0 重点
+
+- 支持一次最多 9 个图片/文档上传，DOCX、PDF 和 DOC（需 antiword/catdoc）可提取文本供 AI 使用。
+- 新增试卷分析：题卡合一/题卡分离、识别结果可编辑、错题本与成绩分析稳定关联。
+- 英语工具整合为一个入口，内部切换作文批改、表达润色和长难句分析。
+- 闪卡支持按主题自主生成，生成前经过服务端 AI 内容安全审查；复习改为主动回忆与答错/不知道重新入队。
+- 完整升级与回滚步骤见 [v2.0.0 升级说明](docs/UPGRADE_v2.0.0.md)。
 
 前端是原生 HTML / CSS / JavaScript（ES Modules）+ Tailwind 工具类，后端是 Python Flask + SQLite。项目不依赖 React、Vue、Next.js，也没有 Node 构建步骤。
 
-![StudyFlow Dashboard](docs/screenshots/dashboard.png)
+![Learnchive Dashboard](docs/screenshots/dashboard.png)
 
 ---
 
@@ -281,7 +289,7 @@ data/uploads/
 | `RESEND_EMAIL_LIMIT` | `5` | 每邮箱重发验证邮件窗口上限 |
 | `RESEND_GLOBAL_LIMIT` | `200` | 全站重发验证邮件窗口上限 |
 | `MAIL_BACKEND` | `console` | `console` 仅本地开发；生产使用 `smtp` |
-| `MAIL_FROM` | `StudyFlow <no-reply@localhost>` | 验证邮件发件人 |
+| `MAIL_FROM` | `Learnchive <no-reply@localhost>` | 验证邮件发件人 |
 | `PUBLIC_BASE_URL` | `http://127.0.0.1:5000` | 验证链接的公开基地址；生产必须是外部 HTTPS 地址，启动时会做 DNS 解析和公网地址校验 |
 | `EMAIL_VERIFICATION_HOURS` | `24` | 验证链接有效期 |
 | `PASSWORD_MIN_LENGTH` | `12` | 新账户密码最小长度 |

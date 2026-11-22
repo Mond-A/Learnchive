@@ -14,31 +14,13 @@ import {
 
 const TOOLS = [
   {
-    id: "essay",
-    label: "作文批改",
-    title: "英语作文批改",
-    icon: "spell-check",
-    short: "拼写、语法、时态、结构与修改建议",
+    id: "english",
+    label: "英语工具",
+    title: "英语工具",
+    icon: "languages",
+    short: "作文批改 / 表达润色 / 长难句分析",
     description:
-      "粘贴作文或上传图片。系统会检查拼写、语法、时态、句式、词汇和结构，并给出一版保持原作者水平的修改稿。",
-  },
-  {
-    id: "polish",
-    label: "表达润色",
-    title: "英语表达润色",
-    icon: "wand-sparkles",
-    short: "简单版 / 自然版 / 进阶版",
-    description:
-      "在保留原意的前提下提供三个难度版本。进阶版会控制在中学生实际可用的范围内，不堆砌生僻词。",
-  },
-  {
-    id: "sentence",
-    label: "长难句分析",
-    title: "英文长难句分析",
-    icon: "split",
-    short: "主句、从句、主谓宾与修饰成分",
-    description:
-      "拆解英文长句的句子结构，识别主句、从句、主谓宾与修饰成分，帮助理解而不只是给出翻译。",
+      "在同一入口切换三种英语学习工具：批改作文、润色表达、拆解长难句。每种模式保留独立的分析逻辑和结果展示。",
   },
   {
     id: "grammar",
@@ -58,18 +40,9 @@ const TOOLS = [
     description:
       "选择学科、输入知识点和难度，生成练习题、答案与解析。适合在复习后做一次主动回忆。",
   },
-  {
-    id: "grading",
-    label: "AI 阅卷",
-    title: "主观题阅卷辅助",
-    icon: "clipboard-check",
-    short: "对照参考答案找得分点与遗漏",
-    description:
-      "输入题目、参考答案与学生答案，梳理可能命中的得分点、遗漏内容和改进建议。这不是正式考试评分。",
-  },
 ];
 
-let activeTool = "essay";
+let activeTool = "english";
 let controller = null;
 let pageRoot = null;
 let essayUploader = null;
@@ -151,12 +124,9 @@ function renderPage(container) {
   pageRoot = container;
   refreshIcons(container);
   bindTabs(container);
-  bindEssay(container);
-  bindPolish(container);
-  bindSentence(container);
+  bindEnglish(container);
   bindGrammar(container);
   bindQuestions(container);
-  bindGrading(container);
 }
 
 function renderToolPanel(tool, ai) {
@@ -178,6 +148,26 @@ function renderToolPanel(tool, ai) {
 }
 
 function toolForm(toolId) {
+  if (toolId === "english") {
+    return `<form class="tool-form" data-tool-form="english">
+      <label class="field">
+        <span class="field-label">选择英语工具</span>
+        <select class="input" name="mode">
+          <option value="essay">作文批改</option>
+          <option value="polish">表达润色</option>
+          <option value="sentence">长难句分析</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label" data-english-label>英语作文</span>
+        <textarea class="input textarea" name="text" rows="8" maxlength="30000" placeholder="粘贴英语作文，AI 会分析语法、词汇、句式和结构。" data-english-textarea></textarea>
+      </label>
+      <p class="field-hint" data-english-hint>作文批改会给出问题定位、修改建议和参考版本；结果需人工核对。</p>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" data-submit>${icon("sparkles")}<span data-english-submit>开始批改</span></button>
+      </div>
+    </form>`;
+  }
   if (toolId === "essay") {
     return `<form class="tool-form" data-tool-form="essay">
       <div class="form-grid">
@@ -295,6 +285,7 @@ function toolForm(toolId) {
 
 function toolPlaceholder(toolId) {
   const messages = {
+    english: ["languages", "英语工具结果会显示在这里", "切换作文批改、表达润色或长难句分析，结果会按所选模式展示。"],
     essay: ["spell-check", "作文批改结果会显示在这里", "包含综合评价、逐条修改建议、修改后版本与结构分析。"],
     polish: ["wand-sparkles", "三个润色版本会显示在这里", "简单版、自然版、进阶版都会保留原意，并说明主要改动。"],
     sentence: ["split", "句子结构分析会显示在这里", "包含主句、从句、主谓宾、修饰成分与结构说明。"],
@@ -384,6 +375,90 @@ function validateText(value, message) {
     return false;
   }
   return true;
+}
+
+function bindEnglish(container) {
+  const form = container.querySelector('[data-tool-form="english"]');
+  const resultEl = getResult(container, "english");
+  const modeSelect = form.elements.mode;
+  const label = form.querySelector("[data-english-label]");
+  const textarea = form.querySelector("[data-english-textarea]");
+  const hint = form.querySelector("[data-english-hint]");
+  const submitLabel = form.querySelector("[data-english-submit]");
+  const modes = {
+    essay: {
+      label: "英语作文",
+      placeholder: "粘贴英语作文，AI 会分析语法、词汇、句式和结构。",
+      hint: "作文批改会给出问题定位、修改建议和参考版本；结果需人工核对。",
+      submit: "开始批改",
+    },
+    polish: {
+      label: "需要润色的英语句子或段落",
+      placeholder: "例如：I think this book is very good because it is very interesting.",
+      hint: "会生成简单版、自然版和进阶版，并解释主要修改；保留原文核心含义。",
+      submit: "生成润色版本",
+    },
+    sentence: {
+      label: "英语长难句",
+      placeholder: "例如：The book that I bought yesterday is very interesting.",
+      hint: "会分析主句、从句、主谓宾和修饰成分，并提供自然的中文翻译。",
+      submit: "分析句子结构",
+    },
+  };
+  const updateMode = () => {
+    const meta = modes[modeSelect.value];
+    label.textContent = meta.label;
+    textarea.placeholder = meta.placeholder;
+    hint.textContent = meta.hint;
+    submitLabel.textContent = meta.submit;
+  };
+  modeSelect.addEventListener("change", updateMode);
+  updateMode();
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = textarea.value.trim();
+    if (!validateText(text, "请先输入英语内容")) return;
+    const mode = modeSelect.value;
+    const button = form.querySelector("[data-submit]");
+    if (mode === "essay") {
+      await performRequest({
+        key: "english-essay",
+        button,
+        resultEl,
+        request: (signal) => api.post("/ai/essay/review", { text }, { signal, timeout: 120000 }),
+        loadingLabel: "正在批改作文…",
+        renderResult: (data, ai) => {
+          resultEl.innerHTML = renderEssayResult(data, ai);
+          attachCopyButtons(resultEl);
+          renderMarkdownNodes(resultEl);
+        },
+      });
+    } else if (mode === "polish") {
+      await performRequest({
+        key: "english-polish",
+        button,
+        resultEl,
+        request: (signal) => api.post("/ai/express/polish", { text }, { signal }),
+        loadingLabel: "正在生成润色版本…",
+        renderResult: (data, ai) => {
+          resultEl.innerHTML = renderPolishResult(data, ai);
+          attachCopyButtons(resultEl);
+        },
+      });
+    } else {
+      await performRequest({
+        key: "english-sentence",
+        button,
+        resultEl,
+        request: (signal) => api.post("/ai/sentence/analyze", { sentence: text }, { signal }),
+        loadingLabel: "正在拆解句子结构…",
+        renderResult: (data, ai) => {
+          resultEl.innerHTML = renderSentenceResult(data, ai);
+        },
+      });
+    }
+  });
 }
 
 function bindEssay(container) {

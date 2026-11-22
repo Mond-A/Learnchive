@@ -53,9 +53,17 @@ def list_errors():
     subject = (request.args.get("subject") or "").strip()
     mastery = (request.args.get("mastery") or "").strip()
     search = (request.args.get("q") or "").strip()
+    paper_id = (request.args.get("paper_id") or "").strip()
     limit = query_int("limit", 100, minimum=1, maximum=300)
     conditions = ["user_id = ?"]
     params: list = [user_id]
+    if paper_id:
+        try:
+            paper_id_value = int(paper_id)
+        except ValueError as exc:
+            raise APIError("试卷 ID 无效", code="VALIDATION_ERROR", status_code=400) from exc
+        conditions.append("paper_id = ?")
+        params.append(paper_id_value)
     if subject and subject != "all":
         conditions.append("subject = ?")
         params.append(subject)

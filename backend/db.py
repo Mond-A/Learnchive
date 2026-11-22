@@ -246,6 +246,20 @@ def init_schema(app) -> None:
             "active_verification_token_id",
             "active_verification_token_id INTEGER",
         )
+        # v2.0.0 additive migrations for existing v1.x databases.
+        for table, column, definition in (
+            ("uploads", "kind", "kind TEXT NOT NULL DEFAULT 'image'"),
+            ("uploads", "extracted_text", "extracted_text TEXT"),
+            ("uploads", "page_count", "page_count INTEGER NOT NULL DEFAULT 0"),
+            ("grades", "paper_id", "paper_id INTEGER"),
+            ("error_records", "paper_id", "paper_id INTEGER"),
+            ("error_records", "paper_question_id", "paper_question_id INTEGER"),
+            ("error_records", "exam_date", "exam_date TEXT"),
+            ("error_records", "question_no", "question_no TEXT"),
+            ("flashcards", "source_batch_id", "source_batch_id INTEGER"),
+            ("flashcards", "last_result", "last_result TEXT"),
+        ):
+            _ensure_column(conn, table, column, definition)
         _backfill_active_tokens(conn)
         ensure_default_user(conn)
         conn.commit()

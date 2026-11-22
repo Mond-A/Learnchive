@@ -1,4 +1,4 @@
-"""StudyFlow Flask application factory.
+"""Learnchive Flask application factory.
 
 The backend serves both the REST API (`/api/*`) and the static vanilla-JS SPA
 from `frontend/`. Keeping them in separate directories preserves a clean
@@ -22,6 +22,7 @@ from .db import close_db, get_current_user_id, init_schema, query_one
 from .routes.ai import bp as ai_bp
 from .routes.dashboard import bp as dashboard_bp
 from .routes.errors import bp as errors_bp
+from .routes.exams import bp as exams_bp
 from .routes.flashcards import bp as flashcards_bp
 from .routes.grades import bp as grades_bp
 from .routes.guest_import import bp as guest_import_bp
@@ -48,6 +49,7 @@ def _register_blueprints(app: Flask) -> None:
         study_bp,
         flashcards_bp,
         errors_bp,
+        exams_bp,
         reports_bp,
     ):
         app.register_blueprint(blueprint, url_prefix="/api")

@@ -85,23 +85,27 @@ function reviewQueueMarkup() {
     <div class="flashcard-content ${state.flipped ? "back-content" : "front-content"}" data-flashcard-content></div>
     <span class="flashcard-tap-hint">${state.flipped ? icon("rotate-ccw") + " 点击回到问题" : icon("eye") + " 点击显示答案"}</span>
   </button>
+  <div class="recall-answer">
+    <label class="field-label" for="recall-answer-input">先自己回答，再翻面核对</label>
+    <textarea id="recall-answer-input" class="input textarea" rows="3" maxlength="2000" placeholder="写下答案或关键词；不写也可以直接翻面" ${state.flipped ? "readonly" : ""}></textarea>
+  </div>
   <div class="review-rating ${state.flipped ? "is-visible" : ""}">
-    <p>这张卡你记得怎么样？</p>
+    <p>对照答案后，诚实判断：</p>
     <div class="rating-buttons">
-      <button type="button" class="rating-button rating-again" data-rating="1" ${state.flipped ? "" : "disabled"}>
-        <span>${icon("rotate-ccw")}</span><strong>没记住</strong><small>明天再来</small>
+      <button type="button" class="rating-button rating-again" data-rating="1" data-result="incorrect" ${state.flipped ? "" : "disabled"}>
+        <span>${icon("x")}</span><strong>答错了</strong><small>加入复习队列</small>
       </button>
-      <button type="button" class="rating-button rating-fuzzy" data-rating="3" ${state.flipped ? "" : "disabled"}>
-        <span>${icon("cloud")}</span><strong>有点模糊</strong><small>1 天后</small>
+      <button type="button" class="rating-button rating-fuzzy" data-rating="3" data-result="unknown" ${state.flipped ? "" : "disabled"}>
+        <span>${icon("help-circle")}</span><strong>不知道</strong><small>加入复习队列</small>
       </button>
-      <button type="button" class="rating-button rating-good" data-rating="5" ${state.flipped ? "" : "disabled"}>
-        <span>${icon("sun")}</span><strong>掌握了</strong><small>间隔拉长</small>
+      <button type="button" class="rating-button rating-good" data-rating="5" data-result="correct" ${state.flipped ? "" : "disabled"}>
+        <span>${icon("check")}</span><strong>答对了</strong><small>正常记录掌握</small>
       </button>
     </div>
   </div>
   <div class="review-footer">
     <button type="button" class="btn btn-ghost btn-sm" data-skip-card>${icon("skip-forward")} 暂时跳过</button>
-    <span class="muted-note">按空格翻面，按 1 / 3 / 5 评分</span>
+    <span class="muted-note">按空格翻面，按 1 / 3 / 5 自评</span>
   </div>`;
 }
 
@@ -184,8 +188,9 @@ function renderPage(container) {
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" data-create-flashcard>${icon("plus")}<span>新建闪卡</span></button>
-          <button type="button" class="btn btn-primary" data-generate-flashcards ${notes.length ? "" : "disabled title=\"请先创建笔记\""}>
-            ${icon("sparkles")}<span>从笔记生成</span>
+          <button type="button" class="btn btn-primary" data-topic-flashcards>${icon("sparkles")}<span>自主生成</span></button>
+          <button type="button" class="btn btn-secondary" data-generate-flashcards ${notes.length ? "" : "disabled title=\"请先创建笔记\""}>
+            ${icon("notebook-pen")}<span>从笔记生成</span>
           </button>
         </div>
       </header>
@@ -277,6 +282,9 @@ function bindStaticEvents(container) {
   container.querySelectorAll("[data-create-flashcard]").forEach((button) => {
     button.addEventListener("click", () => openCardModal());
   });
+  container.querySelectorAll("[data-topic-flashcards]").forEach((button) => {
+    button.addEventListener("click", openTopicGenerator);
+  });
   container.querySelectorAll("[data-generate-flashcards]").forEach((button) => {
     button.addEventListener("click", generateFromNote);
   });
@@ -308,7 +316,7 @@ function bindStaticEvents(container) {
     }
     const ratingButton = event.target.closest("[data-rating]");
     if (ratingButton && state.flipped && !ratingInFlight) {
-      rateCurrentCard(Number(ratingButton.dataset.rating));
+      rateCurrentCard(ratingButton.dataset.result || "correct");
       return;
     }
     if (event.target.closest("[data-skip-card]")) {
@@ -336,35 +344,116 @@ function bindKeyboard() {
       renderReviewPanel();
     } else if (["1", "3", "5"].includes(event.key) && state.flipped) {
       event.preventDefault();
-      rateCurrentCard(Number(event.key));
+      rateCurrentCard(event.key === "5" ? "correct" : event.key === "3" ? "unknown" : "incorrect");
     }
   };
   document.addEventListener("keydown", keyboardHandler);
 }
 
-async function rateCurrentCard(rating) {
+async function rateCurrentCard(result) {
   const card = state.queue[0];
   if (!card || ratingInFlight) return;
   ratingInFlight = true;
   const panel = pageRoot?.querySelector("#review-panel");
   panel?.classList.add("is-rating");
   try {
-    const response = await api.post(`/flashcards/${card.id}/review`, { rating });
+    const response = await api.post(`/flashcards/${card.id}/answer`, { result });
     state.queue.shift();
     state.reviewed += 1;
     state.flipped = false;
     const updated = response.data.flashcard;
     state.cards = state.cards.map((item) => (item.id === updated.id ? updated : item));
+    if (result !== "correct") state.queue.push(updated);
     renderStats();
     renderReviewPanel();
     renderManageList();
-    showToast(rating >= 4 ? "已标记为掌握，复习间隔已拉长" : "已记录本次复习");
+    showToast(
+      result === "correct"
+        ? "已记录为答对，复习间隔已更新"
+        : result === "unknown"
+        ? "已加入复习队列，稍后会再次出现"
+        : "已加入复习队列，建议重新学习后再次复习"
+    );
   } catch (error) {
     toastError(error);
   } finally {
     ratingInFlight = false;
     pageRoot?.querySelector("#review-panel")?.classList.remove("is-rating");
   }
+}
+
+function openTopicGenerator() {
+  const body = document.createElement("div");
+  body.className = "form-stack";
+  body.innerHTML = `
+    <label class="field"><span class="field-label">输入你想生成的闪卡内容 *</span>
+      <textarea class="input textarea" name="topic" rows="5" maxlength="4000" required placeholder="例如：二次函数顶点式；或粘贴一段章节笔记；或一组英语单词"></textarea>
+    </label>
+    <div class="form-grid">
+      <label class="field"><span class="field-label">学科</span>
+        <select class="input" name="subject">${getSubjects().map((s) => `<option>${escapeHTML(s)}</option>`).join("")}</select>
+      </label>
+      <label class="field"><span class="field-label">生成数量</span>
+        <select class="input" name="count">${[3, 5, 8, 10].map((n) => `<option value="${n}" ${n === 8 ? "selected" : ""}>${n} 张</option>`).join("")}</select>
+      </label>
+    </div>
+    <div class="inline-note">${icon("shield-check")} 内容会先经过服务端 AI 安全审查；审查不可用时不会生成或保存。</div>
+    <div class="form-actions"><button type="button" class="btn btn-primary" data-topic-generate>${icon("wand-sparkles")} 生成预览</button><span class="form-caption" data-topic-status></span></div>
+    <div class="generated-card-preview" data-topic-preview hidden></div>
+  `;
+  const modal = openModal({ title: "自主生成闪卡", subtitle: "输入学习主题，先审查，再预览保存", body });
+  const topic = body.querySelector('[name="topic"]');
+  const subject = body.querySelector('[name="subject"]');
+  const count = body.querySelector('[name="count"]');
+  const status = body.querySelector("[data-topic-status]");
+  const preview = body.querySelector("[data-topic-preview]");
+  let cards = [];
+  body.querySelector("[data-topic-generate]").addEventListener("click", async () => {
+    const text = topic.value.trim();
+    if (!text) return toastError(new Error("请先输入学习内容"));
+    status.textContent = "正在审查并生成…";
+    try {
+      const response = await api.post("/flashcards/generate", {
+        topic: text,
+        subject: subject.value,
+        count: Number(count.value),
+        save: false,
+      });
+      const payload = response.data;
+      if (payload.status === "rejected") {
+        preview.hidden = false;
+        preview.innerHTML = `<div class="inline-error">${icon("shield-x")}<div><strong>内容未通过安全审查</strong><p>${escapeHTML(payload.message || payload.reason || "请调整输入后重试")}</p></div></div>`;
+        status.textContent = "已拒绝生成";
+        cards = [];
+        return;
+      }
+      cards = payload.cards || [];
+      preview.hidden = false;
+      preview.innerHTML = `
+        <div class="generated-preview-head"><strong>${cards.length} 张预览</strong><span>可取消勾选不需要的卡片</span></div>
+        ${cards.map((card, index) => `<label class="generated-preview-card"><input type="checkbox" data-card-index="${index}" checked><div><strong>${escapeHTML(card.front)}</strong><p>${escapeHTML(card.back)}</p></div></label>`).join("")}
+        <div class="form-actions"><button type="button" class="btn btn-primary" data-save-preview>${icon("save")} 保存选中闪卡</button></div>
+      `;
+      status.textContent = "审查通过，可预览后保存";
+      preview.querySelector("[data-save-preview]").addEventListener("click", async () => {
+        const selected = [...preview.querySelectorAll("[data-card-index]:checked")].map((el) => cards[Number(el.dataset.cardIndex)]);
+        if (!selected.length) return toastError(new Error("请至少选择一张卡片"));
+        try {
+          for (const card of selected) {
+            await api.post("/flashcards", { ...card, subject: subject.value });
+          }
+          showToast(`已保存 ${selected.length} 张闪卡`);
+          modal.close();
+          refreshCurrent({ preserveScroll: true });
+        } catch (error) {
+          toastError(error);
+        }
+      });
+    } catch (error) {
+      status.textContent = error.message || "生成失败";
+      toastError(error);
+    }
+  });
 }
 
 function openCardModal(card = null) {
@@ -524,6 +613,10 @@ async function generateCards(noteId, count, button) {
 }
 
 function showGeneratedCards(data, ai, noteId) {
+  if (data?.status === "rejected") {
+    showToast(data.message || "内容未通过安全审查，未生成闪卡", "warning");
+    return;
+  }
   const selectedNote = state.notes.find((item) => String(item.id) === String(noteId));
   const cards = data.cards || [];
   if (!cards.length) {

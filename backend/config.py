@@ -35,8 +35,8 @@ def _resolve_path(raw: str, default: str) -> Path:
 
 
 class Config:
-    APP_NAME = "StudyFlow"
-    APP_VERSION = "1.1.1"
+    APP_NAME = "Learnchive"
+    APP_VERSION = "2.0.0"
 
     # Authentication is mandatory. These deliberately have no usable default:
     # create_app() fails with a clear error until both are supplied.
@@ -72,7 +72,7 @@ class Config:
     # Iteration 1 email accounts. Console is for local development only; a
     # deployment must set MAIL_BACKEND=smtp and the SMTP values explicitly.
     MAIL_BACKEND = os.getenv("MAIL_BACKEND", "console").strip().lower() or "console"
-    MAIL_FROM = os.getenv("MAIL_FROM", "StudyFlow <no-reply@localhost>").strip()
+    MAIL_FROM = os.getenv("MAIL_FROM", "Learnchive <no-reply@localhost>").strip()
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://127.0.0.1:5000").strip().rstrip("/")
     SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
     SMTP_PORT = max(1, _env_int("SMTP_PORT", 587))
@@ -88,9 +88,12 @@ class Config:
     UPLOAD_DIR = _resolve_path(os.getenv("UPLOAD_DIR", ""), "data/uploads")
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Shanghai")
 
-    MAX_CONTENT_LENGTH = 12 * 1024 * 1024  # 12 MB request cap
+    MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # batch upload cap
     MAX_IMAGE_BYTES = 8 * 1024 * 1024
+    MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
+    MAX_UPLOAD_FILES = 9
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+    ALLOWED_DOCUMENT_EXTENSIONS = {"doc", "docx", "pdf"}
 
     SEED_DEMO = _env_bool("SEED_DEMO", True)
     CORS_ORIGINS = [

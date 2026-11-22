@@ -167,7 +167,7 @@ def _rows(sql: str, user_id: int) -> list:
 
 @bp.get("/export")
 def export_data():
-    """Download a full JSON backup of this user's StudyFlow data."""
+    """Download a full JSON backup of this user's Learnchive data."""
     user_id = get_current_user_id()
     user = get_current_user()
     payload = {

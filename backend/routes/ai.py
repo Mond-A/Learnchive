@@ -9,7 +9,8 @@ from ..services.achievements import evaluate_achievements
 from ..services.ai_features import AIFeatures
 from ..services.ai_service import AIService
 from ..services.analytics import grade_analytics
-from ..utils.exceptions import APIError, NotFound
+from ..services.flashcard_prompts import SAFETY_SYSTEM, safety_prompt
+from ..utils.exceptions import AIServiceError, APIError, NotFound
 from ..utils.responses import success
 from ..utils.timeutils import today_iso
 from ..utils.uploads import load_upload_data_url
@@ -261,6 +262,37 @@ def generate_flashcards():
         )
     if not (markdown or "").strip():
         raise APIError("笔记内容为空，无法生成闪卡", code="NOTE_EMPTY", status_code=400)
+    service = AIService.from_app()
+    if not _demo_flag(data) and service.resolve_mode("text").get("mode") == "live":
+        try:
+            safety, _usage, _info = service.complete_json(
+                capability="text",
+                system_prompt=SAFETY_SYSTEM,
+                user_prompt=safety_prompt(markdown),
+                validator=lambda value: value,
+                temperature=0,
+                max_tokens=500,
+            )
+        except AIServiceError as exc:
+            raise AIServiceError(
+                "内容安全审查服务暂时不可用，已拒绝生成",
+                code="AI_SAFETY_UNAVAILABLE",
+                status_code=503,
+            ) from exc
+        if not isinstance(safety, dict) or safety.get("status") not in {"allowed", "rejected"}:
+            raise AIServiceError(
+                "内容安全审查返回异常，已拒绝生成",
+                code="AI_SAFETY_INVALID",
+                status_code=502,
+            )
+        if safety.get("status") == "rejected":
+            return success(
+                {
+                    "status": "rejected",
+                    "reason": str(safety.get("reason") or "")[:500],
+                    "message": str(safety.get("message") or "该内容不适合生成学习闪卡")[:500],
+                }
+            )
     features = AIFeatures()
     result, ai_info = features.generate_flashcards(
         note_id=note_id if note_id not in (None, "") else None,

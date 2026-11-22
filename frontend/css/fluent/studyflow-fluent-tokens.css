@@ -1,8 +1,8 @@
 /* ==========================================================================
-   StudyFlow · Fluent 2 design tokens
+   Learnchive · Fluent 2 design tokens
    --------------------------------------------------------------------------
    A project-owned token layer. Fluent's official token names remain available
-   underneath (set at runtime by @fluentui/tokens), while every StudyFlow
+   underneath (set at runtime by @fluentui/tokens), while every Learnchive
    component uses the --sf-* aliases below. This keeps visual decisions in one
    place and avoids per-page color/spacing definitions.
    ========================================================================== */

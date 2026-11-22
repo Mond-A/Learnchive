@@ -261,7 +261,7 @@ function renderPage(container) {
       <header class="sfl-page-header">
         <div class="sfl-page-heading">
           <h1>设置</h1>
-          <p>管理个人资料、学习偏好、外观与 AI 服务。设置只影响本地这份 StudyFlow 数据。</p>
+          <p>管理个人资料、学习偏好、外观与 AI 服务。设置只影响本地这份 Learnchive 数据。</p>
         </div>
         <div class="sfl-page-actions">
           <a class="sfl-action-link" href="/api/health" target="_blank" rel="noopener">
@@ -445,7 +445,7 @@ function renderPage(container) {
           </section>
 
           <section class="sfl-section" id="sfl-about" aria-labelledby="sfl-about-title">
-            ${sectionHead("sfl-about", "关于 StudyFlow", "本地运行的产品信息与数据边界。", "06")}
+            ${sectionHead("sfl-about", "关于 Learnchive", "本地运行的产品信息与数据边界。", "06")}
             <div class="sfl-about-grid">
               <article class="sfl-about-card">
                 <h3>系统信息</h3>

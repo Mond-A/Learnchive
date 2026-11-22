@@ -1,11 +1,11 @@
-# StudyFlow REST API
+# Learnchive REST API
 
-版本：`1.1.1`
+版本：`2.0.0`
 
 API 前缀：`/api`  
 默认服务地址：`http://127.0.0.1:5000`
 
-StudyFlow 是多用户邮箱账户应用。业务数据归属于当前登录 Session 对应的 `users.id`，每个用户只能访问自己的任务、成绩、笔记、学习记录、闪卡、错题、设置和上传文件。除明确的公开入口（登录、注册、邮箱验证、访客模式切换及相关静态资源）外，所有 `/api/*`、页面和 `/uploads/*` 都需要 Session。未登录 API 返回 HTTP `401` JSON（`AUTH_REQUIRED`），不会返回 HTML 登录页。
+Learnchive 是多用户邮箱账户应用。业务数据归属于当前登录 Session 对应的 `users.id`，每个用户只能访问自己的任务、成绩、笔记、学习记录、闪卡、错题、设置和上传文件。除明确的公开入口（登录、注册、邮箱验证、访客模式切换及相关静态资源）外，所有 `/api/*`、页面和 `/uploads/*` 都需要 Session。未登录 API 返回 HTTP `401` JSON（`AUTH_REQUIRED`），不会返回 HTML 登录页。
 
 公开入口：`/login`、`/logout`、`/guest`、`/verify-email`、`/api/auth/*`、`/css/*`、`/js/*`、`/vendor/*`、`/assets/*`、`/favicon.ico`。`/api/health`、`/api/health/db` 和其他业务 API 也需要登录。
 
@@ -194,7 +194,7 @@ AI 接口额外在顶层返回 `ai`：
   "data": { "result": "..." },
   "ai": {
     "mode": "demo",
-    "provider": "StudyFlow 本地演示",
+    "provider": "Learnchive 本地演示",
     "model": "local-demo-v1",
     "notice": "当前为演示模式……",
     "disclaimer": "AI 输出仅供参考……",
@@ -279,7 +279,7 @@ AI 接口额外在顶层返回 `ai`：
 需要登录的健康检查。
 
 ```json
-{"ok":true,"data":{"status":"ok","app":"StudyFlow","version":"1.1.1","server_time":"..."}}
+{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.0.0","server_time":"..."}}
 ```
 
 ### `GET /api/health/db`
@@ -990,3 +990,28 @@ python scripts/test_ai_connection.py --capability all
 - 应用级 `POST /api/ai/express/polish` 返回 `ai.mode=live`。
 
 测试没有打印、返回或提交任何 API Key。测试上传图片在验证后已删除。
+
+---
+
+## v2.0.0 新增端点
+
+### 文件
+
+- `POST /api/uploads`：兼容原有单图上传；仅接受图片。
+- `POST /api/uploads/document`：单文档上传（DOC/DOCX/PDF）。
+- `POST /api/uploads/batch`：multipart `files`，最多 9 个文件；图片与文档可混合，返回 `data.files`。
+
+### 试卷分析
+
+- `POST /api/exams/analyze`：上传受管文件 URL，调用 AI 返回可编辑草稿，不持久化。
+- `POST /api/exams`：保存人工核对后的试卷、题目、错题和可选成绩。
+- `GET /api/exams`：当前用户的试卷列表。
+- `GET /api/exams/{id}`：试卷、文件、题目、关联错题数和成绩 ID。
+- `DELETE /api/exams/{id}`：删除试卷；关联错题通过 `paper_id` 保留来源但试卷删除后置空。
+
+`GET /api/errors?paper_id={id}` 只返回某次考试的错题。
+
+### 闪卡
+
+- `POST /api/flashcards/generate`：`topic`、`subject`、`count`、`save`。先执行服务端安全审查；拒绝返回 `status=rejected`，审查不可用返回 503 `AI_SAFETY_UNAVAILABLE`。
+- `POST /api/flashcards/{id}/answer`：`result` 为 `correct`、`incorrect` 或 `unknown`；答错/不知道会把 `next_review_date` 设为当天，加入复习队列。

@@ -544,7 +544,7 @@ function openRecognitionModal() {
           <input class="input" type="date" id="recognize-due-date">
         </label>
       </div>
-      <p class="field-hint">${icon("shield-check")} 图片仅保存在本机 StudyFlow 上传目录，不会发送给前端第三方服务。</p>
+      <p class="field-hint">${icon("shield-check")} 图片仅保存在本机 Learnchive 上传目录，不会发送给前端第三方服务。</p>
       <p class="form-error" id="recognize-error" role="alert" hidden></p>
       <button type="button" class="btn btn-primary" data-start-recognition>
         ${icon("scan-line")}<span>上传并识别作业</span>

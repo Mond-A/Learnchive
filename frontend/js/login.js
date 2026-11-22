@@ -129,7 +129,7 @@
           showError(errorMessage(payload, "验证邮件发送失败，请稍后重试。"));
         }
       } catch (_) {
-        showError("无法连接 StudyFlow 服务，请稍后重试。");
+        showError("无法连接 Learnchive 服务，请稍后重试。");
       } finally {
         resendButton.disabled = false;
       }
@@ -178,7 +178,7 @@
         showError(errorMessage(payload, "登录失败，请稍后重试。"));
       }
     } catch (_) {
-      showError("无法连接 StudyFlow 服务，请稍后重试。");
+      showError("无法连接 Learnchive 服务，请稍后重试。");
     } finally {
       loginSubmit.disabled = false;
       loginSubmit.textContent = "登录";
@@ -234,7 +234,7 @@
         showError(errorMessage(payload, "注册失败，请稍后重试。"));
       }
     } catch (_) {
-      showError("无法连接 StudyFlow 服务，请稍后重试。");
+      showError("无法连接 Learnchive 服务，请稍后重试。");
     } finally {
       registerSubmit.disabled = false;
       registerSubmit.textContent = "创建账户";

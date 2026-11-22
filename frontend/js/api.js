@@ -141,7 +141,7 @@ export async function request(
       }
       throw error;
     }
-    throw new ApiError("无法连接到 StudyFlow 服务，请确认 Flask 后端正在运行", {
+    throw new ApiError("无法连接到 Learnchive 服务，请确认 Flask 后端正在运行", {
       code: "NETWORK_ERROR",
       status: 0,
     });
@@ -176,6 +176,17 @@ export const api = {
       formData: true,
       signal,
       timeout: 45000,
+    });
+  },
+  async uploadBatch(files, { signal } = {}) {
+    const form = new FormData();
+    for (const file of files) form.append("files", file);
+    return request("/uploads/batch", {
+      method: "POST",
+      body: form,
+      formData: true,
+      signal,
+      timeout: 120000,
     });
   },
 };

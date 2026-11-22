@@ -1,1 +1,1 @@
-"""StudyFlow backend tests."""
+"""Learnchive backend tests."""

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-StudyFlow is an actively developed MVP. Security fixes are applied to the
+Learnchive is an actively developed MVP. Security fixes are applied to the
 latest code on the `main` branch only.
 
 | Version / branch | Security support |
@@ -54,7 +54,7 @@ Use placeholders such as `user@example.invalid` and synthetic data instead.
 
 In scope:
 
-- StudyFlow application code and authentication/session behavior.
+- Learnchive application code and authentication/session behavior.
 - Email registration, verification, login, and account isolation.
 - Guest-mode boundaries and explicit guest-to-account import.
 - Upload validation and per-user upload access.
@@ -63,7 +63,7 @@ In scope:
 Out of scope:
 
 - Vulnerabilities in third-party packages or AI providers; report those to the
-  upstream project/provider. A StudyFlow-specific issue caused by a dependency
+  upstream project/provider. A Learnchive-specific issue caused by a dependency
   is still useful to report here.
 - Social engineering, physical access, or compromised maintainer accounts.
 - Volumetric denial-of-service against a host or network.
@@ -72,7 +72,7 @@ Out of scope:
 
 ## Security maintenance limitations
 
-StudyFlow is a small educational project, not a commercial security product.
+Learnchive is a small educational project, not a commercial security product.
 It does not provide a bug bounty, a 24/7 security team, a formal audit, or
 enterprise compliance certification. Current protections include scrypt
 password hashing, email verification, session security, same-origin checks,
@@ -94,7 +94,7 @@ Known limitations:
 
 ## Deployment expectations
 
-Before exposing StudyFlow to the public internet, operators should follow
+Before exposing Learnchive to the public internet, operators should follow
 [`docs/DEPLOY_DEBIAN_ARM64.md`](docs/DEPLOY_DEBIAN_ARM64.md), including HTTPS,
 `SESSION_COOKIE_SECURE=true`, a single trusted reverse proxy with
 `TRUST_PROXY=true`, SMTP delivery, file permissions, and tested database and

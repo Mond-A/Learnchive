@@ -11,14 +11,14 @@ from .conftest import assert_ok
 def test_health_meta_and_frontend(client):
     assert_ok(client.get("/api/health"))
     meta = assert_ok(client.get("/api/meta"))["data"]
-    assert meta["app"]["name"] == "StudyFlow"
+    assert meta["app"]["name"] == "Learnchive"
     assert meta["user"]["username"] == "student"
     assert meta["ai"]["text"]["effective_mode"] == "demo"
     assert meta["demo"]["loaded"] is False
 
     index = client.get("/")
     assert index.status_code == 200
-    assert "StudyFlow" in index.get_data(as_text=True)
+    assert "Learnchive" in index.get_data(as_text=True)
     css = client.get("/css/base.css")
     assert css.status_code == 200
     assert b"--primary" in css.data

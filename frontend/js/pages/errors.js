@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { icon, refreshIcons } from "../components/icons.js";
 import { openConfirm, openModal } from "../components/modal.js";
+import { openExamAnalysis } from "../components/exam-analysis.js";
 import { aiBanner, aiModeBadge } from "../components/ai-display.js";
 import { showToast, toastError } from "../components/toast.js";
 import { refreshCurrent } from "../router.js";
@@ -18,6 +19,7 @@ const state = {
   subject: "all",
   mastery: "all",
   search: "",
+  paperId: "",
 };
 
 let pageController = null;
@@ -139,9 +141,16 @@ function renderPage(container) {
           <p class="page-subtitle">记录错题、正确答案和错因，按知识点归类并安排复习。重点不是抄题，而是弄清楚为什么错。</p>
         </div>
         <div class="page-actions">
+          <button type="button" class="btn btn-secondary" data-exam-analysis>${icon("scan-line")}<span>试卷分析</span></button>
           <button type="button" class="btn btn-primary" data-add-error>${icon("plus")}<span>记录错题</span></button>
         </div>
       </header>
+
+      ${
+        state.paperId
+          ? `<div class="inline-warning exam-filter-banner"><span>${icon("filter")} 正在查看某次考试关联的错题</span><a class="btn btn-secondary btn-sm" href="#/analytics">${icon("chart-line")} 返回成绩分析</a></div>`
+          : ""
+      }
 
       <section class="focus-summary-grid">
         <div class="summary-chip"><span class="summary-icon red">${icon("clipboard-list")}</span><div><strong>${state.counts.total || 0}</strong><span>错题总数</span></div></div>
@@ -203,6 +212,15 @@ function renderPage(container) {
 function bindEvents(container) {
   container.querySelectorAll("[data-add-error]").forEach((button) => {
     button.addEventListener("click", () => openErrorModal());
+  });
+  container.querySelectorAll("[data-exam-analysis]").forEach((button) => {
+    button.addEventListener("click", () =>
+      openExamAnalysis({
+        onSaved: () => {
+          if (pageRoot) refreshCurrent();
+        },
+      })
+    );
   });
   container.querySelectorAll("[data-mastery-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -453,8 +471,14 @@ async function classifyError(item) {
 async function render(container) {
   pageController?.abort();
   pageController = new AbortController();
+  const query = window.location.hash.split("?")[1] || "";
+  state.paperId = new URLSearchParams(query).get("paper_id") || "";
   try {
-    const response = await api.get("/errors", { limit: 300 }, { signal: pageController.signal });
+    const response = await api.get(
+      "/errors",
+      { limit: 300, paper_id: state.paperId || undefined },
+      { signal: pageController.signal }
+    );
     state.errors = response.data.errors || [];
     state.counts = response.data.counts || {};
     renderPage(container);

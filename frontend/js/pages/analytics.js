@@ -227,7 +227,7 @@ function buildPage(container, analytics) {
                   <tbody>
                     ${records
                       .map(
-                        (record) => `<tr>
+                        (record) => `<tr ${record.paper_id ? `data-paper-id="${record.paper_id}" class="is-linked-grade"` : ""}>
                           <td>${subjectBadge(record.subject, { small: true })}</td>
                           <td><strong>${escapeHTML(record.exam_name)}</strong>${
                             record.notes ? `<span class="table-note">${escapeHTML(record.notes)}</span>` : ""
@@ -237,6 +237,11 @@ function buildPage(container, analytics) {
                           <td><span class="score-pill">${record.percentage}%</span></td>
                           <td><span class="level-tag">${escapeHTML(record.level)}</span></td>
                           <td class="table-actions-col">
+                            ${
+                              record.paper_id
+                                ? `<a class="icon-button" href="#/errors?paper_id=${record.paper_id}" title="查看本次考试错题" aria-label="查看本次考试错题">${icon("clipboard-list")}</a>`
+                                : ""
+                            }
                             <button type="button" class="icon-button" data-grade-action="edit" data-grade-id="${record.id}" title="编辑成绩" aria-label="编辑成绩">${icon("pencil")}</button>
                             <button type="button" class="icon-button danger" data-grade-action="delete" data-grade-id="${record.id}" title="删除成绩" aria-label="删除成绩">${icon("trash-2")}</button>
                           </td>
@@ -404,6 +409,12 @@ function bindEvents(container) {
       if (!record) return;
       if (button.dataset.gradeAction === "edit") openGradeModal(record);
       if (button.dataset.gradeAction === "delete") deleteGrade(record);
+    });
+  });
+  container.querySelectorAll("tr[data-paper-id]").forEach((row) => {
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("button, a, input, select")) return;
+      window.location.hash = `#/errors?paper_id=${row.dataset.paperId}`;
     });
   });
 }

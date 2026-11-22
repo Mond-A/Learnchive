@@ -21,7 +21,7 @@ def test_login_page_is_public_and_root_is_protected(anonymous_client):
     login = anonymous_client.get("/login")
     assert login.status_code == 200
     body = login.get_data(as_text=True)
-    assert "登录 StudyFlow" in body
+    assert "登录 Learnchive" in body
     assert "login.css" in body
     assert "password" in body
 

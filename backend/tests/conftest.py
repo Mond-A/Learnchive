@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for the StudyFlow API test suite."""
+"""Shared pytest fixtures for the Learnchive API test suite."""
 
 from __future__ import annotations
 

@@ -34,12 +34,12 @@ def send_verification_email(recipient: str, token: str) -> str:
     url = verification_url(token)
     backend = current_app.config["MAIL_BACKEND"].strip().lower()
     message = EmailMessage()
-    message["Subject"] = "验证你的 StudyFlow 邮箱"
+    message["Subject"] = "验证你的 Learnchive 邮箱"
     message["From"] = current_app.config["MAIL_FROM"]
     message["To"] = recipient
     message.set_content(
         "你好：\n\n"
-        "请打开下面的链接完成 StudyFlow 邮箱验证：\n"
+        "请打开下面的链接完成 Learnchive 邮箱验证：\n"
         f"{url}\n\n"
         "如果这不是你的操作，可以忽略这封邮件。\n"
     )

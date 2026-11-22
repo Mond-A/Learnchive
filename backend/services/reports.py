@@ -183,5 +183,5 @@ def build_daily_report(user_id: int, day: str) -> dict:
         "achievements": [dict(row) for row in unlocked],
         "narrative": narrative,
         "suggestions": suggestions,
-        "notice": "本报告由 StudyFlow 根据本地数据自动汇总，不包含外部 AI 生成内容。",
+        "notice": "本报告由 Learnchive 根据本地数据自动汇总，不包含外部 AI 生成内容。",
     }

@@ -592,7 +592,7 @@ async function dailyReport(day) {
 
 function guestMeta() {
   return envelope({
-    app: { name: "StudyFlow", version: "guest", tagline: "访客本地学习空间" },
+    app: { name: "Learnchive", version: "guest", tagline: "访客本地学习空间" },
     server_time: nowIso(), user: profileCache || { display_name: "访客同学" }, account: null,
     subjects: SUBJECTS,
     ai: { text: { effective_mode: "unavailable", configured: false }, vision: { effective_mode: "unavailable", configured: false } },

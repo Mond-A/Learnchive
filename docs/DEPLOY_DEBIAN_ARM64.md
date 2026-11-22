@@ -1,4 +1,4 @@
-# StudyFlow Debian ARM64 部署说明
+# Learnchive Debian ARM64 部署说明
 
 目标：Orange Pi Zero 3（4GB RAM）、Armbian Debian ARM64、Python 3、SQLite、Wi-Fi；使用 Gunicorn + systemd，仅监听 `127.0.0.1:5000`。本文包含启用公网前的 HTTPS/反向代理检查项；当前阶段不安装或启动 FRP/ChmlFrp，不开放公网。
 
@@ -8,7 +8,8 @@
 
 ```bash
 sudo apt update
-sudo apt install -y python3 python3-venv python3-pip sqlite3 curl ca-certificates
+sudo apt install -y python3 python3-venv python3-pip sqlite3 curl ca-certificates antiword
+# antiword 用于旧版 .doc 文本提取；若只使用 DOCX/PDF 可省略。
 # Pillow 在 ARM64 上通常有预编译 wheel；若 pip 需要本地编译，再安装：
 # sudo apt install -y build-essential libjpeg62-turbo-dev zlib1g-dev
 ```
@@ -93,7 +94,7 @@ SEED_DEMO=false
 
 # Email verification (production)
 MAIL_BACKEND=smtp
-MAIL_FROM=StudyFlow <no-reply@example.com>
+MAIL_FROM=Learnchive <no-reply@example.com>
 # 本机开发可先保留 http://127.0.0.1:5000；公网/HTTPS 必须改成外部地址
 PUBLIC_BASE_URL=https://studyflow.example.com
 EMAIL_VERIFICATION_HOURS=24
@@ -360,7 +361,7 @@ sudo systemctl start studyflow
 
 ## 11. 旧实例迁移（不是新用户流程）
 
-本节只适用于已有旧版 StudyFlow 数据库/上传文件的运维迁移，不是当前邮箱用户的正常注册流程。全新实例请跳过本节，直接注册邮箱账户。
+本节只适用于已有旧版 Learnchive 数据库/上传文件的运维迁移，不是当前邮箱用户的正常注册流程。全新实例请跳过本节，直接注册邮箱账户。
 
 如果已有本地 `data/studyflow.db` 和 `data/uploads/`：
 

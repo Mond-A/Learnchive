@@ -176,7 +176,7 @@ def grading_prompt(question: str, reference: str, student: str, max_score: float
 
 def grade_analysis_prompt(stats_json: dict) -> str:
     return (
-        "任务：基于 StudyFlow 中真实录入的成绩统计，给出谨慎、非确定性的学习分析。\n"
+        "任务：基于 Learnchive 中真实录入的成绩统计，给出谨慎、非确定性的学习分析。\n"
         + _context("成绩统计数据（JSON）", json.dumps(stats_json, ensure_ascii=False))
         + "要求：趋势只能描述已发生的数据，不得预测下次考试分数；样本少时明确说明局限；"
         "优势/薄弱学科必须有数据依据；避免给学生贴标签。"

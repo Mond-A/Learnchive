@@ -14,6 +14,7 @@ from ..utils.timeutils import now_iso, today_iso
 from ..utils.validators import (
     date_field,
     float_field,
+    int_field,
     json_body,
     query_int,
     text_field,
@@ -76,13 +77,21 @@ def create_grade():
         data, "exam_date", "考试日期", required=True, default=today_iso()
     )
     notes = text_field(data, "notes", "备注", max_length=2000)
+    paper_id = int_field(data, "paper_id", "试卷 ID", default=None, minimum=1)
+    if paper_id is not None:
+        paper = query_one(
+            "SELECT id FROM exam_papers WHERE id = ? AND user_id = ?",
+            (paper_id, user_id),
+        )
+        if not paper:
+            raise APIError("关联试卷不存在", code="PAPER_NOT_FOUND", status_code=404)
     timestamp = now_iso()
     cursor = execute(
         """
         INSERT INTO grades
             (user_id, subject, exam_name, score, max_score, exam_date, notes,
-             created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             paper_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_id,
@@ -92,6 +101,7 @@ def create_grade():
             max_score,
             exam_date,
             notes,
+            paper_id,
             timestamp,
             timestamp,
         ),

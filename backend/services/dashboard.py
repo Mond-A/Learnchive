@@ -1,4 +1,4 @@
-"""Dashboard aggregation built from persisted StudyFlow data."""
+"""Dashboard aggregation built from persisted Learnchive data."""
 
 from __future__ import annotations
 

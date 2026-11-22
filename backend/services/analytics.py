@@ -64,6 +64,7 @@ def grade_analytics(user_id: int, *, subject: str | None = None, range_value: st
                 "max_score": item["max_score"],
                 "exam_name": item["exam_name"],
                 "grade_id": item["id"],
+                "paper_id": item.get("paper_id"),
             }
             for item in items
         ]

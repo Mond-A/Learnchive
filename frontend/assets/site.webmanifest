@@ -1,6 +1,6 @@
 {
-  "name": "StudyFlow 学习工作台",
-  "short_name": "StudyFlow",
+  "name": "Learnchive 学习工作台",
+  "short_name": "Learnchive",
   "start_url": "/#/dashboard",
   "display": "standalone",
   "background_color": "#f5f7fb",

@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS grades (
     max_score   REAL NOT NULL DEFAULT 100 CHECK (max_score > 0 AND score <= max_score),
     exam_date   TEXT NOT NULL,
     notes       TEXT NOT NULL DEFAULT '',
+    paper_id    INTEGER REFERENCES exam_papers(id) ON DELETE SET NULL,
     created_at  TEXT NOT NULL,
     updated_at  TEXT NOT NULL
 );
@@ -103,6 +104,10 @@ CREATE TABLE IF NOT EXISTS error_records (
     mastery          TEXT NOT NULL DEFAULT 'new'
                      CHECK (mastery IN ('new', 'reviewing', 'mastered')),
     source           TEXT NOT NULL DEFAULT 'manual',
+    paper_id         INTEGER REFERENCES exam_papers(id) ON DELETE SET NULL,
+    paper_question_id INTEGER,
+    exam_date        TEXT,
+    question_no      TEXT,
     created_at       TEXT NOT NULL,
     updated_at       TEXT NOT NULL
 );
@@ -118,6 +123,8 @@ CREATE TABLE IF NOT EXISTS flashcards (
     review_count     INTEGER NOT NULL DEFAULT 0,
     next_review_date TEXT,
     last_reviewed_at TEXT,
+    source_batch_id  INTEGER,
+    last_result      TEXT,
     created_at       TEXT NOT NULL,
     updated_at       TEXT NOT NULL
 );
@@ -177,6 +184,9 @@ CREATE TABLE IF NOT EXISTS uploads (
     original_name   TEXT NOT NULL DEFAULT '',
     content_type    TEXT NOT NULL DEFAULT '',
     size_bytes      INTEGER NOT NULL DEFAULT 0,
+    kind            TEXT NOT NULL DEFAULT 'image',
+    extracted_text  TEXT,
+    page_count      INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT NOT NULL
 );
 
@@ -221,6 +231,59 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     applied_at TEXT NOT NULL
 );
 
+-- v2.0.0: exam papers, uploaded source files and recognized questions.
+CREATE TABLE IF NOT EXISTS exam_papers (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title       TEXT NOT NULL,
+    subject     TEXT NOT NULL DEFAULT '综合',
+    exam_date   TEXT,
+    mode        TEXT NOT NULL DEFAULT 'combined'
+                CHECK (mode IN ('combined', 'separate')),
+    score       REAL,
+    max_score   REAL NOT NULL DEFAULT 100 CHECK (max_score > 0),
+    status      TEXT NOT NULL DEFAULT 'draft'
+                CHECK (status IN ('draft', 'analyzed')),
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS exam_paper_files (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    paper_id   INTEGER NOT NULL REFERENCES exam_papers(id) ON DELETE CASCADE,
+    upload_id  INTEGER NOT NULL REFERENCES uploads(id) ON DELETE CASCADE,
+    role       TEXT NOT NULL DEFAULT 'paper'
+               CHECK (role IN ('paper', 'answer_sheet')),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    UNIQUE (paper_id, upload_id, role)
+);
+
+CREATE TABLE IF NOT EXISTS exam_questions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    paper_id         INTEGER NOT NULL REFERENCES exam_papers(id) ON DELETE CASCADE,
+    question_no      TEXT NOT NULL DEFAULT '',
+    question         TEXT NOT NULL,
+    student_answer   TEXT NOT NULL DEFAULT '',
+    correct_answer   TEXT NOT NULL DEFAULT '',
+    analysis         TEXT NOT NULL DEFAULT '',
+    knowledge_points TEXT NOT NULL DEFAULT '[]',
+    is_wrong         INTEGER NOT NULL DEFAULT 0,
+    confidence       REAL NOT NULL DEFAULT 0,
+    needs_review     INTEGER NOT NULL DEFAULT 1,
+    created_at       TEXT NOT NULL,
+    updated_at       TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS flashcard_generation_batches (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    input_text  TEXT NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'pending',
+    reason      TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_auth_accounts_email ON auth_accounts(email);
 CREATE INDEX IF NOT EXISTS idx_verification_account ON email_verification_tokens(account_id, expires_at);
 CREATE INDEX IF NOT EXISTS idx_uploads_user ON uploads(user_id, id);
@@ -241,3 +304,9 @@ CREATE INDEX IF NOT EXISTS idx_errors_user_subject ON error_records(user_id, sub
 CREATE INDEX IF NOT EXISTS idx_flashcards_user_due ON flashcards(user_id, next_review_date);
 CREATE INDEX IF NOT EXISTS idx_achievements_user ON achievements(user_id);
 CREATE INDEX IF NOT EXISTS idx_demo_records_table ON demo_records(table_name, record_id);
+CREATE INDEX IF NOT EXISTS idx_exam_papers_user_date ON exam_papers(user_id, exam_date);
+CREATE INDEX IF NOT EXISTS idx_exam_files_paper ON exam_paper_files(paper_id, role);
+CREATE INDEX IF NOT EXISTS idx_exam_questions_paper ON exam_questions(paper_id, is_wrong);
+CREATE INDEX IF NOT EXISTS idx_errors_paper ON error_records(paper_id, question_no);
+CREATE INDEX IF NOT EXISTS idx_grades_paper ON grades(paper_id);
+CREATE INDEX IF NOT EXISTS idx_flashcard_batches_user ON flashcard_generation_batches(user_id, id);

@@ -1,1 +1,1 @@
-"""StudyFlow Flask backend package."""
+"""Learnchive Flask backend package."""

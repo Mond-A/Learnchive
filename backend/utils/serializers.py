@@ -90,6 +90,7 @@ def serialize_grade(row) -> dict:
         "level": level,
         "exam_date": row["exam_date"],
         "notes": row["notes"],
+        "paper_id": row["paper_id"],
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -147,6 +148,10 @@ def serialize_error_record(row) -> dict:
         "knowledge_points": _loads(row["knowledge_points"], []),
         "mastery": row["mastery"],
         "source": row["source"],
+        "paper_id": row["paper_id"],
+        "paper_question_id": row["paper_question_id"],
+        "exam_date": row["exam_date"],
+        "question_no": row["question_no"],
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -166,6 +171,8 @@ def serialize_flashcard(row) -> dict:
         "review_count": row["review_count"],
         "next_review_date": next_review,
         "last_reviewed_at": row["last_reviewed_at"],
+        "source_batch_id": row["source_batch_id"],
+        "last_result": row["last_result"],
         "is_due": is_due,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],

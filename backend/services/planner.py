@@ -176,7 +176,7 @@ def build_plan(
         "unscheduled_tasks": unscheduled,
         "summary": status_note,
         "notice": (
-            "排期由 StudyFlow 本地规则生成，参考截止时间、优先级、难度与历史实际耗时；"
+            "排期由 Learnchive 本地规则生成，参考截止时间、优先级、难度与历史实际耗时；"
             "你可以自由修改任务时长后再应用。"
         ),
         "beyond_midnight": minutes_left_today < available_minutes,

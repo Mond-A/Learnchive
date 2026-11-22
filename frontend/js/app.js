@@ -1,4 +1,4 @@
-/** StudyFlow front-end bootstrapping. */
+/** Learnchive front-end bootstrapping. */
 
 import { applyMeta, mountLayout } from "./components/layout.js";
 import { refreshIcons } from "./components/icons.js";

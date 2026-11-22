@@ -21,7 +21,7 @@ function parseHash() {
 }
 
 function setDocumentTitle(definition, routeName) {
-  const base = "StudyFlow";
+  const base = "Learnchive";
   if (definition && definition.title) {
     document.title = `${definition.title} · ${base}`;
   } else if (routeName === "dashboard") {
@@ -35,7 +35,7 @@ function notFoundMarkup(routeName) {
   return `<div class="route-missing">
     <div class="route-missing-code">404</div>
     <h1>找不到这个页面</h1>
-    <p>“${escapeText(routeName)}” 不是一个有效的 StudyFlow 页面。</p>
+    <p>“${escapeText(routeName)}” 不是一个有效的 Learnchive 页面。</p>
     <a class="btn btn-primary" href="#/dashboard">返回首页</a>
   </div>`;
 }

@@ -49,10 +49,10 @@ export function mountLayout(root) {
     <div class="app-shell">
       <aside class="sidebar" id="app-sidebar" aria-label="主导航">
         <div class="sidebar-brand">
-          <a href="#/dashboard" class="brand-link" aria-label="StudyFlow 首页">
+          <a href="#/dashboard" class="brand-link" aria-label="Learnchive 首页">
             <span class="brand-mark">${icon("book-open-check")}</span>
             <span class="brand-copy">
-              <strong>StudyFlow</strong>
+              <strong>Learnchive</strong>
               <span>AI 学习工作台</span>
             </span>
           </a>
@@ -85,7 +85,7 @@ export function mountLayout(root) {
             <span class="nav-icon">${icon("log-out")}</span>
             <span>${guest ? "退出访客模式" : "退出登录"}</span>
           </button>
-          <p class="sidebar-version"><span class="js-app-version">StudyFlow</span> · 本地版</p>
+          <p class="sidebar-version"><span class="js-app-version">Learnchive</span> · 本地版</p>
         </div>
       </aside>
 
@@ -98,7 +98,7 @@ export function mountLayout(root) {
           </button>
           <a href="#/dashboard" class="mobile-brand">
             <span class="brand-mark brand-mark-sm">${icon("book-open-check")}</span>
-            <strong>StudyFlow</strong>
+            <strong>Learnchive</strong>
           </a>
           <span class="mobile-ai js-mobile-ai" data-state="loading">${icon("bot")}<span>检查中</span></span>
         </header>
@@ -113,7 +113,7 @@ export function mountLayout(root) {
         <main id="page-content" class="page-content" tabindex="-1"></main>
 
         <footer class="app-footer">
-          <span>StudyFlow · 专注每一个学习瞬间</span>
+          <span>Learnchive · 专注每一个学习瞬间</span>
           <span class="footer-note">本地数据存储 · AI 结果需人工核对</span>
         </footer>
       </div>

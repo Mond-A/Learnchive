@@ -69,7 +69,7 @@ def test_export_contains_all_major_tables(client, sample_note):
     import json
 
     payload = json.loads(response.get_data(as_text=True))
-    assert payload["app"]["name"] == "StudyFlow"
+    assert payload["app"]["name"] == "Learnchive"
     assert payload["tasks"]
     assert payload["notes"]
     assert payload["user"]["username"] == "student"

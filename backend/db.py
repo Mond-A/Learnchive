@@ -151,6 +151,16 @@ def _ensure_column(conn: sqlite3.Connection, table: str, column: str, definition
             raise
 
 
+def _ensure_v2_indexes(conn: sqlite3.Connection) -> None:
+    """Create indexes that depend on v2 columns after additive migration."""
+    for statement in (
+        "CREATE INDEX IF NOT EXISTS idx_errors_paper "
+        "ON error_records(paper_id, question_no)",
+        "CREATE INDEX IF NOT EXISTS idx_grades_paper ON grades(paper_id)",
+    ):
+        conn.execute(statement)
+
+
 def _parse_token_expiry(value: object) -> datetime | None:
     raw = str(value or "").strip()
     if raw.endswith("Z"):
@@ -260,6 +270,9 @@ def init_schema(app) -> None:
             ("flashcards", "last_result", "last_result TEXT"),
         ):
             _ensure_column(conn, table, column, definition)
+        # These indexes depend on the columns added above and therefore must
+        # run after the additive migration, not from schema.sql.
+        _ensure_v2_indexes(conn)
         _backfill_active_tokens(conn)
         ensure_default_user(conn)
         conn.commit()

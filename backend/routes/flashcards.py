@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from flask import Blueprint, request
+from flask import Blueprint, jsonify, request
 
 from ..db import execute, get_current_user_id, query_all, query_one
 from ..services.achievements import evaluate_achievements
@@ -24,6 +24,20 @@ from ..utils.validators import bool_field, int_field, json_body, query_int, text
 bp = Blueprint("flashcards", __name__)
 
 INTERVALS = [1, 1, 2, 4, 7, 14]
+
+
+def _safety_error(message: str, code: str):
+    """Keep the flashcard safety contract structured while retaining HTTP errors."""
+    return (
+        jsonify(
+            {
+                "ok": False,
+                "status": "error",
+                "error": {"code": code, "message": message},
+            }
+        ),
+        503,
+    )
 
 
 def _get_card_or_404(user_id: int, card_id: int):
@@ -101,10 +115,9 @@ def generate_flashcards():
     service = AIService.from_app()
     mode = service.resolve_mode("text")
     if mode.get("mode") != "live":
-        raise AIServiceError(
+        return _safety_error(
             "内容安全审查服务暂时不可用，已拒绝生成",
-            code="AI_SAFETY_UNAVAILABLE",
-            status_code=503,
+            "AI_SAFETY_UNAVAILABLE",
         )
     try:
         safety, _usage, _info = service.complete_json(
@@ -115,17 +128,15 @@ def generate_flashcards():
             temperature=0,
             max_tokens=500,
         )
-    except AIServiceError as exc:
-        raise AIServiceError(
+    except AIServiceError:
+        return _safety_error(
             "内容安全审查服务暂时不可用，已拒绝生成",
-            code="AI_SAFETY_UNAVAILABLE",
-            status_code=503,
-        ) from exc
+            "AI_SAFETY_UNAVAILABLE",
+        )
     if not isinstance(safety, dict) or safety.get("status") not in {"allowed", "rejected"}:
-        raise AIServiceError(
+        return _safety_error(
             "内容安全审查返回异常，已拒绝生成",
-            code="AI_SAFETY_INVALID",
-            status_code=502,
+            "AI_SAFETY_INVALID",
         )
     if safety.get("status") == "rejected":
         execute(
@@ -158,6 +169,12 @@ def generate_flashcards():
         ) from exc
     if not isinstance(generated, dict):
         raise APIError("闪卡生成结果无效", code="AI_FLASHCARD_INVALID", status_code=502)
+    if generated.get("status") not in {"allowed", "rejected"}:
+        raise APIError(
+            "闪卡生成返回了无法确认的结构，已拒绝保存",
+            code="AI_FLASHCARD_INVALID",
+            status_code=502,
+        )
     if generated.get("status") == "rejected":
         execute(
             """INSERT INTO flashcard_generation_batches

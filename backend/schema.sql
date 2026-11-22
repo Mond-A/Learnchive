@@ -307,6 +307,4 @@ CREATE INDEX IF NOT EXISTS idx_demo_records_table ON demo_records(table_name, re
 CREATE INDEX IF NOT EXISTS idx_exam_papers_user_date ON exam_papers(user_id, exam_date);
 CREATE INDEX IF NOT EXISTS idx_exam_files_paper ON exam_paper_files(paper_id, role);
 CREATE INDEX IF NOT EXISTS idx_exam_questions_paper ON exam_questions(paper_id, is_wrong);
-CREATE INDEX IF NOT EXISTS idx_errors_paper ON error_records(paper_id, question_no);
-CREATE INDEX IF NOT EXISTS idx_grades_paper ON grades(paper_id);
 CREATE INDEX IF NOT EXISTS idx_flashcard_batches_user ON flashcard_generation_batches(user_id, id);

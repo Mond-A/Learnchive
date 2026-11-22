@@ -6,7 +6,7 @@ import logging
 import traceback
 
 from flask import jsonify, request
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from .exceptions import APIError
 
@@ -39,6 +39,16 @@ def register_error_handlers(app):
         return failure(
             err.message, code=err.code, status=err.status_code, details=err.details
         )
+
+    @app.errorhandler(RequestEntityTooLarge)
+    def handle_request_too_large(err: RequestEntityTooLarge):
+        if request.path.startswith("/api/"):
+            return failure(
+                "上传内容超过服务器允许的单次请求大小，请减少文件数量或压缩文件后重试。",
+                code="PAYLOAD_TOO_LARGE",
+                status=413,
+            )
+        return err
 
     @app.errorhandler(HTTPException)
     def handle_http_error(err: HTTPException):

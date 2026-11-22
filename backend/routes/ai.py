@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, request
+from flask import Blueprint, current_app, jsonify, request
 
 from ..db import get_current_user_id, query_one
 from ..services.achievements import evaluate_achievements
@@ -12,6 +12,7 @@ from ..services.analytics import grade_analytics
 from ..services.flashcard_prompts import SAFETY_SYSTEM, safety_prompt
 from ..utils.exceptions import AIServiceError, APIError, NotFound
 from ..utils.responses import success
+from ..utils.request_limits import enforce_user_limit
 from ..utils.timeutils import today_iso
 from ..utils.uploads import load_upload_data_url
 from ..utils.validators import (
@@ -27,8 +28,31 @@ from ..utils.validators import (
 bp = Blueprint("ai", __name__)
 
 
+@bp.before_request
+def _limit_ai_requests():
+    if request.method == "POST":
+        enforce_user_limit(
+            "ai",
+            limit=int(current_app.config["AI_RATE_USER_LIMIT"]),
+            window=int(current_app.config["AI_RATE_WINDOW_SECONDS"]),
+        )
+
+
 def _demo_flag(data: dict) -> bool:
     return bool_field(data, "demo", False)
+
+
+def _safety_error(message: str, code: str):
+    return (
+        jsonify(
+            {
+                "ok": False,
+                "status": "error",
+                "error": {"code": code, "message": message},
+            }
+        ),
+        503,
+    )
 
 
 def _image_data(data: dict, user_id: int) -> tuple[str, str] | tuple[None, None]:
@@ -273,17 +297,15 @@ def generate_flashcards():
                 temperature=0,
                 max_tokens=500,
             )
-        except AIServiceError as exc:
-            raise AIServiceError(
+        except AIServiceError:
+            return _safety_error(
                 "内容安全审查服务暂时不可用，已拒绝生成",
-                code="AI_SAFETY_UNAVAILABLE",
-                status_code=503,
-            ) from exc
+                "AI_SAFETY_UNAVAILABLE",
+            )
         if not isinstance(safety, dict) or safety.get("status") not in {"allowed", "rejected"}:
-            raise AIServiceError(
+            return _safety_error(
                 "内容安全审查返回异常，已拒绝生成",
-                code="AI_SAFETY_INVALID",
-                status_code=502,
+                "AI_SAFETY_INVALID",
             )
         if safety.get("status") == "rejected":
             return success(

@@ -8,10 +8,21 @@ from flask import Blueprint, current_app, request
 
 from ..db import execute, get_current_user_id
 from ..utils.exceptions import APIError
+from ..utils.request_limits import enforce_user_limit
 from ..utils.responses import success
 from ..utils.uploads import save_image_upload, save_upload
 
 bp = Blueprint("uploads", __name__)
+
+
+@bp.before_request
+def _limit_uploads():
+    if request.method == "POST":
+        enforce_user_limit(
+            "uploads",
+            limit=int(current_app.config["UPLOAD_RATE_USER_LIMIT"]),
+            window=int(current_app.config["UPLOAD_RATE_WINDOW_SECONDS"]),
+        )
 
 
 @bp.post("/uploads")

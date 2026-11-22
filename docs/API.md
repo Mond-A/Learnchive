@@ -261,8 +261,8 @@ AI 接口额外在顶层返回 `ai`：
 
 ### 上传限制
 
-- 支持内容和扩展名：JPG、PNG、WebP。
-- 单张图片 ≤ 8 MB；整个 HTTP 请求 ≤ 12 MB。
+- 支持内容：JPG、PNG、WebP 图片；DOC、DOCX、PDF 文档。
+- 单张图片 ≤ 8 MB；单份文档 ≤ 20 MB；整个 HTTP 请求 ≤ 100 MB；单次最多 9 个文件。
 - 文件内容会用 Pillow 重新校验、移除 EXIF 并限制最大边长为 2400px。
 - 上传成功后返回 `/uploads/<文件名>`，只能把这个地址传给 AI 接口；禁止外部 URL 以避免 SSRF。
 

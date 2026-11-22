@@ -10,11 +10,16 @@
 sudo apt update
 sudo apt install -y python3 python3-venv python3-pip sqlite3 curl ca-certificates antiword
 # antiword 用于旧版 .doc 文本提取；若只使用 DOCX/PDF 可省略。
+# 也可安装 catdoc 作为 antiword 的替代：
+# sudo apt install -y catdoc
+# DOCX 依赖 python-docx，其传递依赖 lxml。若 ARM64 没有可用 wheel，
+# 需要安装编译链（先尝试 pip，失败后再安装）：
+# sudo apt install -y build-essential libxml2-dev libxslt1-dev zlib1g-dev
 # Pillow 在 ARM64 上通常有预编译 wheel；若 pip 需要本地编译，再安装：
 # sudo apt install -y build-essential libjpeg62-turbo-dev zlib1g-dev
 ```
 
-不安装 Docker、Kubernetes 或其他编排系统。业务依赖均为纯 Python 或 ARM64 可用 wheel；Gunicorn、Flask、requests、Pillow 不依赖 x86 专用二进制。
+`pypdf` 为纯 Python 包；`python-docx`/lxml 是否可直接安装取决于目标机 Python 版本与 wheel 可用性。必须在 Orange Pi ARM64 实机执行一次 `pip install -r requirements.txt` 和文档解析验证，不能仅凭本机通过推断目标机可用。
 
 ## 2. 创建运行用户和目录
 
@@ -146,7 +151,8 @@ server {
     ssl_certificate     /etc/letsencrypt/live/studyflow.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/studyflow.example.com/privkey.pem;
 
-    client_max_body_size 12m;
+    # 后端 v2 单次请求上限为 100 MB；代理层必须至少同样大。
+    client_max_body_size 100m;
 
     location / {
         proxy_pass http://127.0.0.1:5000;
@@ -157,6 +163,14 @@ server {
         proxy_set_header X-Forwarded-Host $host;
         proxy_read_timeout 120s;
     }
+}
+```
+
+Caddy 的请求体限制与 Nginx 不同，不要套用 `client_max_body_size`。Caddy 站点中应显式配置：
+
+```caddyfile
+request_body {
+    max_size 100MB
 }
 ```
 

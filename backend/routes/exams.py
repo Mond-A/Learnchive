@@ -71,13 +71,28 @@ def _clean_questions(value, *, allow_include: bool = False) -> list[dict]:
             "correct_answer": str(item.get("correct_answer") or "")[:10000],
             "analysis": str(item.get("analysis") or "")[:10000],
             "knowledge_points": [str(p).strip()[:80] for p in points if str(p).strip()][:12],
-            "is_wrong": bool(item.get("is_wrong", True)),
+            "is_wrong": item.get("is_wrong") if isinstance(item.get("is_wrong"), bool) else False,
             "confidence": confidence,
-            "needs_review": bool(item.get("needs_review", False)),
+            "needs_review": (
+                item.get("needs_review")
+                if isinstance(item.get("needs_review"), bool)
+                else not isinstance(item.get("is_wrong"), bool)
+            ),
         }
         if allow_include:
-            entry["include_in_errors"] = bool(item.get("include_in_errors", entry["is_wrong"]))
+            entry["include_in_errors"] = bool(item.get("include_in_errors", False))
         cleaned.append(entry)
+    seen_numbers = set()
+    for entry in cleaned:
+        number = entry["question_no"].strip()
+        if number and number in seen_numbers:
+            raise APIError(
+                f"题号 {number} 重复，请修改后再保存",
+                code="DUPLICATE_QUESTION_NO",
+                status_code=400,
+            )
+        if number:
+            seen_numbers.add(number)
     return cleaned
 
 

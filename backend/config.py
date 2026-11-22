@@ -69,6 +69,15 @@ class Config:
     RESEND_GLOBAL_LIMIT = max(1, min(_env_int("RESEND_GLOBAL_LIMIT", 200), 10000))
     TRUST_PROXY = _env_bool("TRUST_PROXY", False)
 
+    # Lightweight per-user AI/upload limits backed by the existing SQLite
+    # rate-limit table. No Redis or external service is required.
+    AI_RATE_WINDOW_SECONDS = max(60, min(_env_int("AI_RATE_WINDOW_SECONDS", 3600), 86400))
+    AI_RATE_USER_LIMIT = max(1, min(_env_int("AI_RATE_USER_LIMIT", 120), 10000))
+    UPLOAD_RATE_WINDOW_SECONDS = max(
+        60, min(_env_int("UPLOAD_RATE_WINDOW_SECONDS", 3600), 86400)
+    )
+    UPLOAD_RATE_USER_LIMIT = max(1, min(_env_int("UPLOAD_RATE_USER_LIMIT", 30), 10000))
+
     # Iteration 1 email accounts. Console is for local development only; a
     # deployment must set MAIL_BACKEND=smtp and the SMTP values explicitly.
     MAIL_BACKEND = os.getenv("MAIL_BACKEND", "console").strip().lower() or "console"

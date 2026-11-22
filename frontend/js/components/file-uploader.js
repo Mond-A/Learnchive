@@ -6,6 +6,10 @@ import { formatFileSize } from "../ui.js";
 import { showToast, toastError } from "./toast.js";
 
 const MAX_FILES = 9;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_DOCUMENT_BYTES = 20 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
+const DOCUMENT_EXTENSIONS = new Set(["pdf", "doc", "docx"]);
 const ACCEPT = "image/jpeg,image/png,image/webp,.pdf,.doc,.docx";
 
 export function createFileUploader({
@@ -69,6 +73,23 @@ export function createFileUploader({
     if (!candidates.length || uploading) return;
     if (uploaded.length + candidates.length > maxFiles) {
       toastError(new Error(`一次最多上传 ${maxFiles} 个文件`));
+      return;
+    }
+    let totalBytes = uploaded.reduce((sum, item) => sum + Number(item.size_bytes || 0), 0);
+    for (const file of candidates) {
+      const extension = (file.name.split(".").pop() || "").toLowerCase();
+      const isDocument = DOCUMENT_EXTENSIONS.has(extension);
+      const limit = isDocument ? MAX_DOCUMENT_BYTES : MAX_IMAGE_BYTES;
+      if (file.size > limit) {
+        toastError(
+          new Error(`${file.name} 超过${isDocument ? "文档 20 MB" : "图片 8 MB"}限制`)
+        );
+        return;
+      }
+      totalBytes += file.size;
+    }
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      toastError(new Error("本次上传总大小超过 100 MB，请减少文件或压缩后重试"));
       return;
     }
     uploading = true;

@@ -77,6 +77,13 @@ def analyze_exam_paper(
         points = item.get("knowledge_points") or []
         if not isinstance(points, list):
             points = []
+        raw_is_wrong = item.get("is_wrong")
+        is_wrong = raw_is_wrong if isinstance(raw_is_wrong, bool) else False
+        raw_needs_review = item.get("needs_review")
+        needs_review = raw_needs_review if isinstance(raw_needs_review, bool) else False
+        if not isinstance(raw_is_wrong, bool):
+            # Missing or malformed AI judgements must never mass-import errors.
+            needs_review = True
         questions.append(
             {
                 "question_no": str(item.get("question_no") or "")[:40],
@@ -85,9 +92,9 @@ def analyze_exam_paper(
                 "correct_answer": str(item.get("correct_answer") or "")[:10000],
                 "analysis": str(item.get("analysis") or "")[:10000],
                 "knowledge_points": [str(p).strip()[:80] for p in points if str(p).strip()][:12],
-                "is_wrong": bool(item.get("is_wrong", True)),
+                "is_wrong": is_wrong,
                 "confidence": confidence,
-                "needs_review": bool(item.get("needs_review", confidence < 0.75)),
+                "needs_review": needs_review or confidence < 0.75,
             }
         )
         if len(questions) >= 100:

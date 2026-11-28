@@ -129,6 +129,13 @@ CREATE TABLE IF NOT EXISTS flashcards (
     updated_at       TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS user_ai_settings (
+    user_id         INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    text_model_id   TEXT,
+    vision_model_id TEXT,
+    updated_at      TEXT NOT NULL
+);
+
 -- Records created by the optional demo seed, so users can remove only demo data.
 CREATE TABLE IF NOT EXISTS demo_records (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,

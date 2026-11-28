@@ -600,8 +600,8 @@ def _normalize_error_classification(raw: dict, payload: dict) -> dict:
 
 
 class AIFeatures:
-    def __init__(self, service: AIService | None = None):
-        self.service = service or AIService.from_app()
+    def __init__(self, service: AIService | None = None, user_id: int | None = None):
+        self.service = service or AIService.from_app(user_id)
 
     @staticmethod
     def _apply_demo_warnings(result: dict) -> dict:

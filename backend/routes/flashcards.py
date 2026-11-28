@@ -112,7 +112,7 @@ def generate_flashcards():
     subject = text_field(data, "subject", "学科", default="综合", max_length=30) or "综合"
     count = int_field(data, "count", "闪卡数量", default=8, minimum=1, maximum=20)
     save = bool_field(data, "save", False)
-    service = AIService.from_app()
+    service = AIService.from_app(user_id)
     mode = service.resolve_mode("text")
     if mode.get("mode") != "live":
         return _safety_error(

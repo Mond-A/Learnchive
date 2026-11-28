@@ -36,7 +36,7 @@ def _resolve_path(raw: str, default: str) -> Path:
 
 class Config:
     APP_NAME = "Learnchive"
-    APP_VERSION = "2.0.0"
+    APP_VERSION = "2.1.0"
 
     # Authentication is mandatory. These deliberately have no usable default:
     # create_app() fails with a clear error until both are supplied.
@@ -129,5 +129,23 @@ class Config:
     AI_VISION_MODEL = (
         os.getenv("AI_VISION_MODEL", "").strip() or "qwen3.8-flash"
     )
+    AI_TEXT_MODELS = os.getenv("AI_TEXT_MODELS", "").strip()
+    AI_VISION_MODELS = os.getenv("AI_VISION_MODELS", "").strip()
+
+    # Additional admin-managed OpenAI-compatible providers. Model IDs are
+    # explicit comma-separated lists; no supplier model name is assumed.
+    AI_KIMI_API_KEY = os.getenv("AI_KIMI_API_KEY", "").strip()
+    AI_KIMI_BASE_URL = os.getenv(
+        "AI_KIMI_BASE_URL", "https://api.moonshot.cn/v1"
+    ).strip().rstrip("/")
+    AI_KIMI_TEXT_MODELS = os.getenv("AI_KIMI_TEXT_MODELS", "").strip()
+    AI_KIMI_VISION_MODELS = os.getenv("AI_KIMI_VISION_MODELS", "").strip()
+
+    AI_GLM_API_KEY = os.getenv("AI_GLM_API_KEY", "").strip()
+    AI_GLM_BASE_URL = os.getenv(
+        "AI_GLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"
+    ).strip().rstrip("/")
+    AI_GLM_TEXT_MODELS = os.getenv("AI_GLM_TEXT_MODELS", "").strip()
+    AI_GLM_VISION_MODELS = os.getenv("AI_GLM_VISION_MODELS", "").strip()
 
     JSON_SORT_KEYS = False

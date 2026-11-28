@@ -20,6 +20,8 @@ from flask import current_app
 
 from ..utils.exceptions import AIServiceError
 from ..utils.timeutils import now_iso
+from .ai_providers import AIModelCatalog, PROVIDER_LABELS
+from .ai_settings import get_user_ai_selection
 
 try:
     import ssl
@@ -77,45 +79,107 @@ def _new_http_session() -> requests.Session:
 
 
 class AIService:
-    def __init__(self, config, http_session: requests.Session | None = None):
+    def __init__(
+        self,
+        config,
+        http_session: requests.Session | None = None,
+        user_id: int | None = None,
+        *,
+        request_timeout: int | None = None,
+        max_retries: int | None = None,
+    ):
         self.config = config
         self.http = http_session or _new_http_session()
+        self.user_id = int(user_id) if user_id is not None else None
+        self.request_timeout = request_timeout
+        self.max_retries = max_retries
 
     @classmethod
-    def from_app(cls) -> "AIService":
-        return cls(current_app.config)
+    def from_app(
+        cls,
+        user_id: int | None = None,
+        *,
+        request_timeout: int | None = None,
+        max_retries: int | None = None,
+    ) -> "AIService":
+        return cls(
+            current_app.config,
+            user_id=user_id,
+            request_timeout=request_timeout,
+            max_retries=max_retries,
+        )
 
     # ── configuration / mode resolution ──────────────────────────────
     @staticmethod
     def _clean(value) -> str:
         return str(value or "").strip()
 
-    def _capability_config(self, capability: str) -> dict:
+    def _default_capability_config(self, capability: str) -> dict:
         if capability == "vision":
+            model = self._clean(self.config.get("AI_VISION_MODEL", "")) or "qwen3.8-flash"
+            provider = self._clean(self.config.get("AI_VISION_PROVIDER", "qwen")) or "qwen"
             return {
                 "key": self._clean(self.config.get("AI_VISION_API_KEY", "")),
-                "provider": self._clean(self.config.get("AI_VISION_PROVIDER", "qwen")) or "qwen",
+                "provider": provider,
                 # Never fall back to a hard-coded DashScope URL. The base URL
                 # must be explicitly configured in .env.
                 "base_url": self._clean(self.config.get("AI_VISION_BASE_URL", "")).rstrip("/"),
-                "model": self._clean(self.config.get("AI_VISION_MODEL", "")) or "qwen3.8-flash",
+                "model": model,
+                "model_id": f"{provider}:{model}",
                 "key_env": "AI_VISION_API_KEY",
                 "base_url_env": "AI_VISION_BASE_URL",
                 "model_env": "AI_VISION_MODEL",
-                "capability_label": "视觉（Qwen）",
+                "capability_label": f"视觉（{PROVIDER_LABELS.get(provider, provider)}）",
+                "selected": False,
             }
+        model = self._clean(self.config.get("AI_TEXT_MODEL", "")) or "deepseek-chat"
+        provider = self._clean(self.config.get("AI_TEXT_PROVIDER", "deepseek")) or "deepseek"
         return {
             "key": self._clean(self.config.get("AI_TEXT_API_KEY", "")),
-            "provider": self._clean(self.config.get("AI_TEXT_PROVIDER", "deepseek"))
-            or "deepseek",
+            "provider": provider,
             "base_url": self._clean(
                 self.config.get("AI_TEXT_BASE_URL", "https://api.deepseek.com/v1")
             ).rstrip("/"),
-            "model": self._clean(self.config.get("AI_TEXT_MODEL", "")) or "deepseek-chat",
+            "model": model,
+            "model_id": f"{provider}:{model}",
             "key_env": "AI_TEXT_API_KEY",
             "base_url_env": "AI_TEXT_BASE_URL",
             "model_env": "AI_TEXT_MODEL",
-            "capability_label": "文本（DeepSeek）",
+            "capability_label": f"文本（{PROVIDER_LABELS.get(provider, provider)}）",
+            "selected": False,
+        }
+
+    def _capability_config(self, capability: str) -> dict:
+        if capability not in {"text", "vision"}:
+            raise ValueError("Unknown AI capability")
+        if self.user_id is None:
+            return self._default_capability_config(capability)
+        if not hasattr(self, "_selection_cache"):
+            self._selection_cache = get_user_ai_selection(self.user_id)
+        model_id = self._selection_cache.get(f"{capability}_model_id")
+        if not model_id:
+            return self._default_capability_config(capability)
+        option = AIModelCatalog(self.config).resolve(model_id, capability)
+        if option is None:
+            label = "文本" if capability == "text" else "视觉"
+            raise AIServiceError(
+                f"你选择的{label}模型不可用：{model_id}。"
+                "管理员可能已禁用该模型，请在设置中重新选择。",
+                code="AI_MODEL_UNAVAILABLE",
+                status_code=400,
+                details={"model_id": model_id, "capability": capability},
+            )
+        return {
+            "key": option.api_key,
+            "provider": option.provider,
+            "base_url": option.base_url,
+            "model": option.model,
+            "model_id": option.id,
+            "key_env": "admin_provider_config",
+            "base_url_env": "admin_provider_config",
+            "model_env": "admin_provider_config",
+            "capability_label": f"{'文本' if capability == 'text' else '视觉'}（{option.label}）",
+            "selected": True,
         }
 
     @staticmethod
@@ -157,8 +221,25 @@ class AIService:
         return "demo"
 
     def _capability_status(self, capability: str) -> dict:
-        config = self._capability_config(capability)
-        missing = self._missing_config(config)
+        try:
+            config = self._capability_config(capability)
+            missing = self._missing_config(config)
+        except AIServiceError as exc:
+            return {
+                "configured": False,
+                "config_complete": False,
+                "missing_env": [],
+                "provider": None,
+                "model": None,
+                "model_id": None,
+                "selected": True,
+                "base_url_configured": False,
+                "effective_mode": "unavailable",
+                "selection_error": {
+                    "code": exc.code,
+                    "message": exc.message,
+                },
+            }
         return {
             "configured": bool(config["key"]),
             "configured_by": config["key_env"],
@@ -166,19 +247,23 @@ class AIService:
             "missing_env": missing,
             "provider": config["provider"],
             "model": config["model"],
+            "model_id": config["model_id"],
+            "selected": config["selected"],
             "base_url_configured": bool(config["base_url"]),
             "effective_mode": self._effective_mode(capability),
         }
 
     def status(self) -> dict:
+        text_status = self._capability_status("text")
+        vision_status = self._capability_status("vision")
         return {
             "policy": self._policy(),
             "demo_mode": self._policy() == "on",
-            "text": self._capability_status("text"),
-            "vision": self._capability_status("vision"),
+            "text": text_status,
+            "vision": vision_status,
             "ready": any(
-                self._effective_mode(capability) != "unavailable"
-                for capability in ("text", "vision")
+                item["effective_mode"] != "unavailable"
+                for item in (text_status, vision_status)
             ),
             "demo_notice": DEMO_NOTICE,
             "disclaimer": GENERAL_DISCLAIMER,
@@ -282,7 +367,11 @@ class AIService:
                     "Content-Type": "application/json",
                 },
                 json=payload,
-                timeout=int(self.config.get("AI_TIMEOUT", 60)),
+                timeout=(
+                    self.request_timeout
+                    if self.request_timeout is not None
+                    else int(self.config.get("AI_TIMEOUT", 60))
+                ),
             )
         except requests.Timeout as exc:
             raise AIServiceError(
@@ -388,7 +477,11 @@ class AIService:
                 status_code=500,
             )
         config = self._capability_config(capability)
-        max_retries = int(self.config.get("AI_MAX_RETRIES", 2))
+        max_retries = (
+            self.max_retries
+            if self.max_retries is not None
+            else int(self.config.get("AI_MAX_RETRIES", 2))
+        )
         last_error: Exception | None = None
         feedback = ""
 

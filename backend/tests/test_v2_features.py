@@ -117,7 +117,7 @@ def test_upload_rejects_fake_docx(client):
 
 class _ExamAI:
     @classmethod
-    def from_app(cls):
+    def from_app(cls, user_id=None):
         return cls()
 
     def complete_json(self, **kwargs):
@@ -214,7 +214,7 @@ class _FlashcardAI:
     raise_safety = False
 
     @classmethod
-    def from_app(cls):
+    def from_app(cls, user_id=None):
         return cls()
 
     def resolve_mode(self, capability):
@@ -291,7 +291,7 @@ def test_flashcard_answer_incorrect_enters_review_queue(client):
 
 class _IncompleteExamAI:
     @classmethod
-    def from_app(cls):
+    def from_app(cls, user_id=None):
         return cls()
 
     def complete_json(self, **kwargs):
@@ -411,7 +411,7 @@ def test_safety_prompt_keeps_injection_inside_untrusted_data(client, monkeypatch
 
     class InjectionAI:
         @classmethod
-        def from_app(cls):
+        def from_app(cls, user_id=None):
             return cls()
 
         def resolve_mode(self, capability):

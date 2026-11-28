@@ -64,7 +64,7 @@ def _image_data(data: dict, user_id: int) -> tuple[str, str] | tuple[None, None]
 
 @bp.get("/ai/status")
 def ai_status():
-    service = AIService.from_app()
+    service = AIService.from_app(get_current_user_id())
     return success(service.status())
 
 
@@ -78,7 +78,7 @@ def recognize_tasks():
         )
     subject_hint = text_field(data, "subject_hint", "学科提示", max_length=30) or None
     due_date = date_field(data, "due_date", "截止日期")
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.recognize_tasks(
         image_url=image_url,
         image_data_url=image_data,
@@ -98,7 +98,7 @@ def recognize_note():
             "请先上传笔记图片", code="IMAGE_REQUIRED", status_code=400
         )
     title_hint = text_field(data, "title_hint", "标题提示", max_length=120) or None
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.recognize_note(
         image_url=image_url,
         image_data_url=image_data,
@@ -122,7 +122,7 @@ def review_essay():
             code="ESSAY_REQUIRED",
             status_code=400,
         )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.review_essay(
         text=text or None,
         image_url=image_url or None,
@@ -138,7 +138,7 @@ def polish_expression():
     text = text_field(
         data, "text", "英文表达", required=True, max_length=10000
     )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.polish(text=text, demo=_demo_flag(data))
     return success(result, ai=ai_info)
 
@@ -149,7 +149,7 @@ def analyze_sentence():
     sentence = text_field(
         data, "sentence", "英文句子", required=True, max_length=3000
     )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.analyze_sentence(
         sentence=sentence, demo=_demo_flag(data)
     )
@@ -162,7 +162,7 @@ def check_grammar():
     sentence = text_field(
         data, "sentence", "英语句子", required=True, max_length=3000
     )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.check_grammar(
         sentence=sentence, demo=_demo_flag(data)
     )
@@ -185,7 +185,7 @@ def generate_questions():
         or "medium"
     )
     count = int_field(data, "count", "题目数量", default=3, minimum=1, maximum=5)
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.generate_questions(
         subject=subject,
         topic=topic,
@@ -207,7 +207,7 @@ def grading_assist():
     max_score = float_field(
         data, "max_score", "满分", default=100, minimum=1, maximum=1000
     )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.grade_answer(
         question=question,
         reference_answer=reference,
@@ -236,7 +236,7 @@ def analyze_grades():
         "chart_records": analytics["chart_records"][-120:],
         "data_range": analytics["data_range"],
     }
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.analyze_grades(
         analytics=compact, demo=_demo_flag(data)
     )
@@ -249,7 +249,7 @@ def classify_error():
     question = text_field(data, "question", "题目", required=True, max_length=10000)
     student_answer = text_field(data, "student_answer", "学生答案", max_length=10000)
     subject_hint = text_field(data, "subject_hint", "学科提示", max_length=30) or None
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.classify_error(
         question=question,
         student_answer=student_answer,
@@ -286,7 +286,7 @@ def generate_flashcards():
         )
     if not (markdown or "").strip():
         raise APIError("笔记内容为空，无法生成闪卡", code="NOTE_EMPTY", status_code=400)
-    service = AIService.from_app()
+    service = AIService.from_app(get_current_user_id())
     if not _demo_flag(data) and service.resolve_mode("text").get("mode") == "live":
         try:
             safety, _usage, _info = service.complete_json(
@@ -315,7 +315,7 @@ def generate_flashcards():
                     "message": str(safety.get("message") or "该内容不适合生成学习闪卡")[:500],
                 }
             )
-    features = AIFeatures()
+    features = AIFeatures(user_id=get_current_user_id())
     result, ai_info = features.generate_flashcards(
         note_id=note_id if note_id not in (None, "") else None,
         title=title,

@@ -1802,3 +1802,24 @@ body[data-route="settings"] .toast-message {
 body[data-route="settings"] .toast-close {
   color: var(--sf-color-text-3);
 }
+
+body[data-route="settings"] .sfl-ai-model-form {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sf-color-border);
+}
+
+body[data-route="settings"] .sfl-native-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--sf-color-border);
+  border-radius: 6px;
+  background: var(--sf-color-surface);
+  color: var(--sf-color-text-1);
+  font: inherit;
+}
+
+body[data-route="settings"] .sfl-ai-model-form .sfl-form-actions {
+  flex-wrap: wrap;
+}

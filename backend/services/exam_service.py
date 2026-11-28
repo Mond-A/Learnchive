@@ -44,7 +44,7 @@ def analyze_exam_paper(
         if part
     )
     images = paper_images + answer_images
-    service = AIService.from_app()
+    service = AIService.from_app(user_id)
     raw, _usage, ai_info = service.complete_json(
         capability="vision" if images else "text",
         system_prompt=BASE_SYSTEM,

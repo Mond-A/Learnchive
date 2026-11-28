@@ -1,6 +1,6 @@
 # Learnchive REST API
 
-版本：`2.0.0`
+版本：`2.1.0`
 
 API 前缀：`/api`  
 默认服务地址：`http://127.0.0.1:5000`
@@ -279,7 +279,7 @@ AI 接口额外在顶层返回 `ai`：
 需要登录的健康检查。
 
 ```json
-{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.0.0","server_time":"..."}}
+{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.1.0","server_time":"..."}}
 ```
 
 ### `GET /api/health/db`
@@ -308,7 +308,44 @@ AI 接口额外在顶层返回 `ai`：
 
 ### `GET /api/settings`
 
-当前用户设置、AI 状态、演示数据摘要。
+当前用户设置、AI 状态、管理员开放的模型目录、当前用户的文本/视觉模型选择、默认模型和演示数据摘要。
+
+- `data.ai.selection.text_model_id` / `vision_model_id`：当前用户选择；`null` 表示使用系统默认。
+- `data.ai.catalog.providers[].models[]`：管理员已配置且已开放的模型；不包含 API Key 或 Base URL。
+- `data.ai.catalog.default`：系统默认文本/视觉模型。
+
+### `PUT /api/settings/ai`
+
+只修改当前 Session 用户的模型选择，不接受客户端传入的 `user_id`。
+
+```json
+{
+  "text_model_id": "kimi:moonshot-v1-8k",
+  "vision_model_id": "glm:glm-4v-flash"
+}
+```
+
+- `null` 或省略字段表示恢复/保持系统默认。
+- 模型必须存在、属于对应 capability，且由管理员配置。
+- 未开放模型返回 `400 AI_MODEL_UNAVAILABLE`。
+- 响应只包含公开模型目录和选择状态，不返回 API Key。
+
+### `POST /api/settings/ai/test`
+
+测试当前用户已保存的模型，或临时测试下拉框尚未保存的模型：
+
+```json
+{"capability": "text", "model_id": "kimi:moonshot-v1-8k"}
+```
+
+- `capability` 只能是 `text` 或 `vision`。
+- `model_id` 可省略；省略时测试当前用户已保存的模型。空值表示测试系统默认模型。
+- `model_id` 必须在管理员目录中存在且 capability 匹配；不接受 Base URL 或 API Key。
+- 临时测试不会写入 `user_ai_settings`。
+- 每个用户每小时最多 10 次。
+- 测试接口使用 15 秒专用超时且不重试。
+- 不记录请求内容或 API Key。
+- 没有真实 Key 时返回 `503 AI_NOT_CONFIGURED`，不会发起外部请求。
 
 ### `PUT|PATCH /api/settings`
 

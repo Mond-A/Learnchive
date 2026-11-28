@@ -226,6 +226,73 @@ function engineCard(label, iconName, engine, envKey) {
   </article>`;
 }
 
+function aiModelOptions(catalog, capability, selected) {
+  const defaults = (catalog && catalog.default) || {};
+  const fallback = defaults[capability] || {};
+  const fallbackLabel = fallback.provider
+    ? `${fallback.provider} / ${fallback.model || "未配置"}`
+    : "系统默认";
+  let html = `<option value="">使用系统默认（${escapeHTML(fallbackLabel)}）</option>`;
+  let found = !selected;
+  for (const provider of (catalog && catalog.providers) || []) {
+    const models = (provider.models || []).filter((model) =>
+      (model.capabilities || []).includes(capability)
+    );
+    if (!models.length) continue;
+    html += `<optgroup label="${escapeHTML(provider.label || provider.id)}">`;
+    for (const model of models) {
+      if (model.id === selected) found = true;
+      const isSelected = model.id === selected ? " selected" : "";
+      html += `<option value="${escapeHTML(model.id)}"${isSelected}>${escapeHTML(model.label || model.model || model.id)}</option>`;
+    }
+    html += "</optgroup>";
+  }
+  if (!found) {
+    html += `<option value="${escapeHTML(selected)}" selected disabled>已下架，不可用（${escapeHTML(selected)}）</option>`;
+  }
+  return html;
+}
+
+function aiModelForm(ai) {
+  const selection = ai.selection || {};
+  const catalog = ai.catalog || {};
+  const defaults = catalog.default || {};
+  const selectionError = ai.text?.selection_error || ai.vision?.selection_error;
+  const errorHtml = selectionError
+    ? `<div class="sfl-infobar sfl-infobar-unavailable" role="alert">
+        <span class="sfl-infobar-icon">${icon("triangle-alert")}</span>
+        <div><strong>已保存的模型当前不可用</strong><p>${escapeHTML(selectionError.message || "管理员可能已下架该模型，请重新选择或恢复默认。")}</p></div>
+      </div>`
+    : "";
+  return `<form id="ai-model-form" class="sfl-form sfl-ai-model-form">
+    ${errorHtml}
+    <div class="sfl-field-grid">
+      <fluent-field class="sfl-field">
+        <label slot="label" for="sfl-ai-text-model">文本模型</label>
+        <select slot="input" id="sfl-ai-text-model" name="text_model_id" class="sfl-native-select">
+          ${aiModelOptions(catalog, "text", selection.text_model_id)}
+        </select>
+        <span slot="message">用于作文批改、润色、出题、错题和闪卡等文本功能。</span>
+      </fluent-field>
+      <fluent-field class="sfl-field">
+        <label slot="label" for="sfl-ai-vision-model">视觉模型</label>
+        <select slot="input" id="sfl-ai-vision-model" name="vision_model_id" class="sfl-native-select">
+          ${aiModelOptions(catalog, "vision", selection.vision_model_id)}
+        </select>
+        <span slot="message">用于图片识别、试卷图片分析和图片作文批改。</span>
+      </fluent-field>
+    </div>
+    <p class="sfl-muted">仅可选择管理员已开放且已配置 API Key 的模型。默认模型：文本 ${escapeHTML((defaults.text && defaults.text.model) || "未配置")}；视觉 ${escapeHTML((defaults.vision && defaults.vision.model) || "未配置")}。</p>
+    <div class="sfl-form-actions">
+      <fluent-button id="sfl-ai-save" type="submit" appearance="primary">保存模型设置</fluent-button>
+      <fluent-button id="sfl-ai-reset" type="button" appearance="outline">恢复默认</fluent-button>
+      <fluent-button id="sfl-ai-test-text" type="button" appearance="outline">测试文本连接</fluent-button>
+      <fluent-button id="sfl-ai-test-vision" type="button" appearance="outline">测试视觉连接</fluent-button>
+      <span class="sfl-form-status" id="sfl-ai-status" role="status"></span>
+    </div>
+  </form>`;
+}
+
 function sectionHead(id, title, description, number) {
   return `<header class="sfl-section-head">
     <div>
@@ -409,6 +476,7 @@ function renderPage(container) {
               ${engineCard("文本模型", "message-square-text", ai.text, "AI_TEXT_API_KEY")}
               ${engineCard("视觉模型", "image", ai.vision, "AI_VISION_API_KEY")}
             </div>
+            ${aiModelForm(ai)}
             <div class="sfl-policy-row">
               <span>运行策略</span><code>AI_DEMO_MODE=${escapeHTML(ai.policy || "auto")}</code>
               <span class="sfl-muted">auto：有 Key 用真实模型，否则演示 · on：始终演示 · off：未配置时返回错误</span>
@@ -483,6 +551,7 @@ function renderPage(container) {
   refreshIcons(container);
   bindProfileForm(container);
   bindPreferencesForm(container);
+  bindAIForm(container);
   bindDataActions(container);
   bindSectionNav(container);
 }
@@ -573,6 +642,73 @@ function bindPreferencesForm(container) {
       setButtonBusy(button, false);
     }
   });
+}
+
+function bindAIForm(container) {
+  const form = container.querySelector("#ai-model-form");
+  if (!form) return;
+  const textSelect = form.querySelector("#sfl-ai-text-model");
+  const visionSelect = form.querySelector("#sfl-ai-vision-model");
+  const status = form.querySelector("#sfl-ai-status");
+  const saveButton = form.querySelector("#sfl-ai-save");
+  const resetButton = form.querySelector("#sfl-ai-reset");
+  const textTestButton = form.querySelector("#sfl-ai-test-text");
+  const visionTestButton = form.querySelector("#sfl-ai-test-vision");
+
+  const payload = () => ({
+    text_model_id: textSelect.value || null,
+    vision_model_id: visionSelect.value || null,
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setButtonBusy(saveButton, true, "保存中…");
+    status.textContent = "";
+    try {
+      const response = await api.put("/settings/ai", payload());
+      status.textContent = response.message || "已保存";
+      showToast(response.message || "AI 模型设置已保存");
+      refreshCurrent({ preserveScroll: true });
+    } catch (error) {
+      status.textContent = error.message || "保存失败";
+      toastError(error);
+      setButtonBusy(saveButton, false);
+    }
+  });
+
+  resetButton?.addEventListener("click", async () => {
+    setButtonBusy(resetButton, true, "恢复中…");
+    try {
+      const response = await api.put("/settings/ai", {
+        text_model_id: null,
+        vision_model_id: null,
+      });
+      showToast(response.message || "已恢复系统默认模型");
+      refreshCurrent({ preserveScroll: true });
+    } catch (error) {
+      toastError(error);
+      setButtonBusy(resetButton, false);
+    }
+  });
+
+  const test = async (capability, button) => {
+    const select = capability === "text" ? textSelect : visionSelect;
+    setButtonBusy(button, true, "测试中…");
+    try {
+      const response = await api.post("/settings/ai/test", {
+        capability,
+        model_id: select.value || "",
+      });
+      showToast(response.message || "模型连接正常");
+    } catch (error) {
+      toastError(error);
+    } finally {
+      setButtonBusy(button, false);
+    }
+  };
+
+  textTestButton?.addEventListener("click", () => test("text", textTestButton));
+  visionTestButton?.addEventListener("click", () => test("vision", visionTestButton));
 }
 
 function bindDataActions(container) {

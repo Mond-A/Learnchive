@@ -164,7 +164,7 @@ def audit_note(note_id: int):
         raise APIError("空白笔记无法检查，请先写入内容", code="NOTE_EMPTY", status_code=400)
     data = json_body(required=False)
     demo_requested = bool_field(data, "demo", False)
-    features = AIFeatures()
+    features = AIFeatures(user_id=user_id)
     result, ai_info = features.audit_note(
         note_id=note_id,
         title=note["title"],
@@ -187,7 +187,7 @@ def generate_note_graph(note_id: int):
         raise APIError("空白笔记无法生成知识图", code="NOTE_EMPTY", status_code=400)
     data = json_body(required=False)
     demo_requested = bool_field(data, "demo", False)
-    features = AIFeatures()
+    features = AIFeatures(user_id=user_id)
     result, ai_info = features.knowledge_graph(
         note_id=note_id,
         title=note["title"],

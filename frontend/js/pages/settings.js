@@ -5,7 +5,7 @@ import { refreshCurrent } from "../router.js";
 import { applyMeta } from "../components/layout.js";
 import { getMeta, loadMeta } from "../services/store.js";
 import { copyText } from "../markdown.js";
-import { escapeHTML, formatDate, initials } from "../ui.js";
+import { escapeHTML, formatDate, initials, pageKicker } from "../ui.js";
 
 const DEMO_LABELS = {
   tasks: "任务",
@@ -16,6 +16,17 @@ const DEMO_LABELS = {
   error_records: "错题",
   flashcards: "闪卡",
 };
+
+const PROVIDER_LABELS = {
+  deepseek: "DeepSeek",
+  qwen: "Qwen",
+  kimi: "Kimi / Moonshot",
+  glm: "GLM / 智谱",
+};
+
+function providerLabel(value) {
+  return PROVIDER_LABELS[String(value || "").toLowerCase()] || value || "—";
+}
 
 const ENV_SNIPPET = `# 服务端 .env
 AI_DEMO_MODE=auto
@@ -207,7 +218,7 @@ function setButtonBusy(button, busy, text = "处理中…") {
   }
 }
 
-function engineCard(label, iconName, engine, envKey) {
+function engineCard(label, iconName, engine) {
   if (!engine) return "";
   const mode = engine.effective_mode || "unavailable";
   const modeLabel = mode === "live" ? "真实模型可用" : mode === "demo" ? "演示模式" : "未配置";
@@ -218,10 +229,9 @@ function engineCard(label, iconName, engine, envKey) {
       <span class="sfl-status-dot sfl-status-dot-${mode}" aria-hidden="true"></span>
     </div>
     <dl class="sfl-engine-details">
-      <div><dt>服务商</dt><dd>${escapeHTML(engine.provider || "—")}</dd></div>
+      <div><dt>服务商</dt><dd>${escapeHTML(providerLabel(engine.provider))}</dd></div>
       <div><dt>模型</dt><dd>${escapeHTML(engine.model || "—")}</dd></div>
-      <div><dt>密钥状态</dt><dd>${engine.configured ? "已在服务端配置" : "未配置"}</dd></div>
-      <div><dt>环境变量</dt><dd><code>${escapeHTML(envKey)}</code></dd></div>
+      <div><dt>连接状态</dt><dd>${engine.configured ? "服务端已配置" : "尚未配置"}</dd></div>
     </dl>
   </article>`;
 }
@@ -230,7 +240,7 @@ function aiModelOptions(catalog, capability, selected) {
   const defaults = (catalog && catalog.default) || {};
   const fallback = defaults[capability] || {};
   const fallbackLabel = fallback.provider
-    ? `${fallback.provider} / ${fallback.model || "未配置"}`
+    ? `${providerLabel(fallback.provider)} / ${fallback.model || "未配置"}`
     : "系统默认";
   let html = `<option value="">使用系统默认（${escapeHTML(fallbackLabel)}）</option>`;
   let found = !selected;
@@ -256,7 +266,6 @@ function aiModelOptions(catalog, capability, selected) {
 function aiModelForm(ai) {
   const selection = ai.selection || {};
   const catalog = ai.catalog || {};
-  const defaults = catalog.default || {};
   const selectionError = ai.text?.selection_error || ai.vision?.selection_error;
   const errorHtml = selectionError
     ? `<div class="sfl-infobar sfl-infobar-unavailable" role="alert">
@@ -268,26 +277,26 @@ function aiModelForm(ai) {
     ${errorHtml}
     <div class="sfl-field-grid">
       <fluent-field class="sfl-field">
-        <label slot="label" for="sfl-ai-text-model">文本模型</label>
+        <label slot="label" for="sfl-ai-text-model">文字任务使用的模型</label>
         <select slot="input" id="sfl-ai-text-model" name="text_model_id" class="sfl-native-select">
           ${aiModelOptions(catalog, "text", selection.text_model_id)}
         </select>
-        <span slot="message">用于作文批改、润色、出题、错题和闪卡等文本功能。</span>
+        <span slot="message">批改作文、润色表达、出题、分析错题和生成闪卡时会用到。</span>
       </fluent-field>
       <fluent-field class="sfl-field">
-        <label slot="label" for="sfl-ai-vision-model">视觉模型</label>
+        <label slot="label" for="sfl-ai-vision-model">图片任务使用的模型</label>
         <select slot="input" id="sfl-ai-vision-model" name="vision_model_id" class="sfl-native-select">
           ${aiModelOptions(catalog, "vision", selection.vision_model_id)}
         </select>
-        <span slot="message">用于图片识别、试卷图片分析和图片作文批改。</span>
+        <span slot="message">识别作业照片、分析试卷图片和批改图片作文时会用到。</span>
       </fluent-field>
     </div>
-    <p class="sfl-muted">仅可选择管理员已开放且已配置 API Key 的模型。默认模型：文本 ${escapeHTML((defaults.text && defaults.text.model) || "未配置")}；视觉 ${escapeHTML((defaults.vision && defaults.vision.model) || "未配置")}。</p>
+    <p class="sfl-muted">列表只显示管理员已经开放并配置好的模型。不确定选哪个时，保留“使用系统默认”即可；测试连接只检查模型能否响应，不会保存你的作业内容。</p>
     <div class="sfl-form-actions">
       <fluent-button id="sfl-ai-save" type="submit" appearance="primary">保存模型设置</fluent-button>
       <fluent-button id="sfl-ai-reset" type="button" appearance="outline">恢复默认</fluent-button>
-      <fluent-button id="sfl-ai-test-text" type="button" appearance="outline">测试文本连接</fluent-button>
-      <fluent-button id="sfl-ai-test-vision" type="button" appearance="outline">测试视觉连接</fluent-button>
+      <fluent-button id="sfl-ai-test-text" type="button" appearance="outline">测试文字模型</fluent-button>
+      <fluent-button id="sfl-ai-test-vision" type="button" appearance="outline">测试图片模型</fluent-button>
       <span class="sfl-form-status" id="sfl-ai-status" role="status"></span>
     </div>
   </form>`;
@@ -327,12 +336,13 @@ function renderPage(container) {
     <div class="page-shell sfl-settings-page">
       <header class="sfl-page-header">
         <div class="sfl-page-heading">
+          ${pageKicker("账号与设置")}
           <h1>设置</h1>
-          <p>管理个人资料、学习偏好、外观与 AI 服务。设置只影响本地这份 Learnchive 数据。</p>
+          <p>管理个人资料、学习偏好、外观和 AI 模型。这里的设置只影响当前账号。</p>
         </div>
         <div class="sfl-page-actions">
           <a class="sfl-action-link" href="/api/health" target="_blank" rel="noopener">
-            ${icon("heart-pulse")}<span>API 健康检查</span>
+            ${icon("heart-pulse")}<span>查看服务状态</span>
           </a>
         </div>
       </header>
@@ -343,7 +353,7 @@ function renderPage(container) {
           ${navButton("sfl-profile", "user-round", "个人资料")}
           ${navButton("sfl-preferences", "sliders-horizontal", "学习偏好")}
           ${navButton("sfl-appearance", "sun-moon", "外观")}
-          ${navButton("sfl-ai", "bot", "AI 服务")}
+          ${navButton("sfl-ai", "bot", "AI 模型")}
           ${navButton("sfl-data", "database", "数据与导出")}
           ${navButton("sfl-about", "info", "关于")}
         </nav>
@@ -456,33 +466,33 @@ function renderPage(container) {
           </section>
 
           <section class="sfl-section" id="sfl-ai" aria-labelledby="sfl-ai-title">
-            ${sectionHead("sfl-ai", "AI 服务", "API Key 只存放在 Flask 后端环境变量中。", "04")}
+            ${sectionHead("sfl-ai", "AI 模型", "管理员负责密钥和服务商；你只需选择写作业、看图片时要用的模型。", "04")}
             <div class="sfl-section-tools">
               <span class="sfl-status-pill sfl-status-${aiState}">
                 <span class="sfl-status-dot sfl-status-dot-${aiState}" aria-hidden="true"></span>
                 ${live ? "真实模型可用" : "演示或未配置"}
               </span>
-              <button type="button" class="sfl-help-button" id="sfl-api-help" aria-label="API Key 保存位置说明">${icon("circle-help")}</button>
-              <fluent-tooltip anchor="sfl-api-help" delay="140">API Key 只保存在服务端环境变量中，浏览器不会收到。</fluent-tooltip>
+              <button type="button" class="sfl-help-button" id="sfl-api-help" aria-label="AI 密钥说明">${icon("circle-help")}</button>
+              <fluent-tooltip anchor="sfl-api-help" delay="140">密钥只保存在服务端，浏览器和普通用户都看不到。</fluent-tooltip>
             </div>
             <div class="sfl-infobar sfl-infobar-${aiState}">
               <span class="sfl-infobar-icon">${icon(live ? "sparkles" : "flask-conical")}</span>
               <div>
-                <strong>${live ? "真实 AI 分析" : "演示模式 · 非真实模型结果"}</strong>
-                <p>${live ? "文本与视觉模型均已连接真实 API。AI 输出仅供参考。" : "至少一个 AI 能力处于演示或未配置状态；演示结果会明确标记。"}</p>
+                <strong>${live ? "真实 AI 已连接" : "演示模式 · 不是真实模型结果"}</strong>
+                <p>${live ? "文字和图片任务都已连接真实模型。AI 输出仅供参考，请核对原文和关键事实。" : "当前至少有一类任务仍使用演示结果；每份结果都会明确标注，不会冒充真实 AI。"}</p>
               </div>
             </div>
             <div class="sfl-engine-grid">
-              ${engineCard("文本模型", "message-square-text", ai.text, "AI_TEXT_API_KEY")}
-              ${engineCard("视觉模型", "image", ai.vision, "AI_VISION_API_KEY")}
+              ${engineCard("文字任务", "message-square-text", ai.text)}
+              ${engineCard("图片任务", "image", ai.vision)}
             </div>
             ${aiModelForm(ai)}
             <div class="sfl-policy-row">
-              <span>运行策略</span><code>AI_DEMO_MODE=${escapeHTML(ai.policy || "auto")}</code>
-              <span class="sfl-muted">auto：有 Key 用真实模型，否则演示 · on：始终演示 · off：未配置时返回错误</span>
+              <span>模型来源</span><strong>管理员统一配置</strong>
+              <span class="sfl-muted">如果不知道选哪个，保留“使用系统默认”即可；老师或管理员更换默认模型后会自动生效。</span>
             </div>
             <details class="sfl-details">
-              <summary>${icon("key-round")} 如何配置真实 AI？</summary>
+              <summary>${icon("key-round")} 管理员：如何配置真实 AI？</summary>
               <div class="sfl-details-body">
                 <p>在项目根目录复制 <code>.env.example</code> 为 <code>.env</code>，填写密钥后重启 Flask。所有密钥只保留在服务端，前端不会收到。</p>
                 <pre>${escapeHTML(ENV_SNIPPET)}</pre>

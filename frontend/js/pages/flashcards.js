@@ -11,6 +11,7 @@ import {
   escapeHTML,
   formatDate,
   masteryLabel,
+  pageKicker,
   subjectBadge,
 } from "../ui.js";
 
@@ -183,8 +184,9 @@ function renderPage(container) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("记忆闪卡")}
           <h1>用主动回忆对抗遗忘</h1>
-          <p class="page-subtitle">把笔记中的关键知识变成问题卡。先回忆，再翻面，最后诚实评估掌握程度。</p>
+          <p class="page-subtitle">把重点知识做成问题和答案。先在心里回答，再翻面核对，最后按真实掌握程度安排下次复习。</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" data-create-flashcard>${icon("plus")}<span>新建闪卡</span></button>

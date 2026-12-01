@@ -1136,6 +1136,17 @@
   .note-preview {
     min-height: 420px;
   }
+
+  /* On phones, keep the Markdown editor full-width. The app's own preview
+     tab remains available for reading and formula rendering. */
+  .toastui-editor-md-container .toastui-editor-md-preview,
+  .toastui-editor-md-splitter {
+    display: none !important;
+  }
+
+  .toastui-editor-md-container .toastui-editor-md-editor {
+    width: 100% !important;
+  }
 }
 
 @media (max-width: 520px) {

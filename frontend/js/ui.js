@@ -271,6 +271,10 @@ export function weeklyBars(activity, { maxHeight = 96 } = {}) {
   </div>`;
 }
 
+export function pageKicker(label) {
+  return `<p class="page-kicker">${escapeHTML(label)}</p>`;
+}
+
 export function emptyState({ iconName = "inbox", title = "暂无内容", description = "", action = "" } = {}) {
   return `<div class="empty-state">
     <div class="empty-icon">${icon(iconName)}</div>
@@ -314,10 +318,12 @@ export function setButtonLoading(button, loading, loadingText = "处理中…") 
     if (!button.dataset.originalHtml) button.dataset.originalHtml = button.innerHTML;
     button.disabled = true;
     button.classList.add("is-loading");
+    button.setAttribute("aria-busy", "true");
     button.innerHTML = `<span class="spinner"></span><span>${escapeHTML(loadingText)}</span>`;
   } else {
     button.disabled = false;
     button.classList.remove("is-loading");
+    button.removeAttribute("aria-busy");
     if (button.dataset.originalHtml) {
       button.innerHTML = button.dataset.originalHtml;
       delete button.dataset.originalHtml;

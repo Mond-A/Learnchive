@@ -17,6 +17,7 @@ import {
   emptyState,
   escapeHTML,
   formatDate,
+  pageKicker,
   subjectBadge,
   todayISO,
 } from "../ui.js";
@@ -86,12 +87,13 @@ function buildPage(container, analytics) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("成绩分析")}
           <h1>看见趋势，而不只是分数</h1>
           <p class="page-subtitle">整理考试记录，观察各科变化，用数据找到下一步值得投入的方向。</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" data-ai-grades ${hasRecords ? "" : "disabled title='请先录入成绩'"}>
-            ${icon("sparkles")}<span>AI 成绩分析</span>
+            ${icon("sparkles")}<span>让 AI 解读成绩</span>
           </button>
           <button type="button" class="btn btn-primary" data-add-grade>${icon("plus")}<span>录入成绩</span></button>
         </div>
@@ -221,9 +223,10 @@ function buildPage(container, analytics) {
         </div>
         ${
           hasRecords
-            ? `<div class="table-scroll">
+            ? `<p class="table-scroll-hint">${icon("move-horizontal")} 表格可以左右滑动，查看分数、得分率和操作按钮。</p>
+              <div class="table-scroll">
                 <table class="data-table">
-                  <thead><tr><th>学科</th><th>考试</th><th>日期</th><th>分数</th><th>得分率</th><th>水平</th><th class="table-actions-col">操作</th></tr></thead>
+                  <thead><tr><th>学科</th><th>考试</th><th>日期</th><th>分数</th><th>得分率</th><th>水平</th><th class="table-actions-col">可用操作</th></tr></thead>
                   <tbody>
                     ${records
                       .map(
@@ -262,11 +265,11 @@ function buildPage(container, analytics) {
       <section class="card ai-analysis-card" id="ai-analysis-panel">
         <div class="card-header">
           <div>
-            <h2 class="card-title">${icon("sparkles")} AI 成绩分析</h2>
+            <h2 class="card-title">${icon("sparkles")} AI 成绩解读</h2>
             <p class="card-subtitle">结合当前筛选范围，梳理变化、优势与可执行的下一步。</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" data-ai-grades ${hasRecords ? "" : "disabled"}>
-            ${icon("wand-sparkles")}<span>生成分析</span>
+            ${icon("wand-sparkles")}<span>生成解读建议</span>
           </button>
         </div>
         <div class="ai-analysis-body" data-ai-body>

@@ -3002,3 +3002,154 @@ body[data-route="settings"] .settings-side h2 > .icon,
 body[data-route="settings"] .settings-side h3 > .icon {
   display: none !important;
 }
+
+/* ── Plain-language page labels and first-use guidance ───────────────── */
+.page-kicker {
+  margin-bottom: 6px;
+  color: var(--primary-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+[data-theme="dark"] .page-kicker {
+  color: #8ab4ff;
+}
+
+.start-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 22px 24px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-card);
+  background: var(--primary-wash);
+}
+
+.start-guide h2 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+.start-guide p {
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.start-guide > div:first-child > .page-kicker {
+  color: var(--primary-ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .start-guide {
+  border-color: #31516b;
+  background: #1d2d3a;
+}
+
+[data-theme="dark"] .start-guide > div:first-child > .page-kicker {
+  color: #8ab4ff;
+}
+
+.start-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.start-guide-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.start-guide-step:hover {
+  border-color: var(--primary-border);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.start-guide-step strong {
+  font-size: 13px;
+}
+
+.start-guide-step span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.btn:disabled,
+.btn[aria-busy="true"] {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (max-width: 900px) {
+  .start-guide {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .start-guide-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .start-guide-step {
+    min-height: 0;
+  }
+
+  .page-actions .btn,
+  .card-toolbar .btn,
+  .sfl-form-actions fluent-button {
+    min-height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .table-scroll-hint {
+    display: flex;
+  }
+
+  .grade-table-card .table-scroll-hint {
+    display: flex;
+  }
+
+  .task-actions .icon-button,
+  .table-actions-col .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.table-scroll-hint {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}

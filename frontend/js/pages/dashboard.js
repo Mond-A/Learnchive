@@ -16,6 +16,7 @@ import {
   formatMinutes,
   formatTime,
   initials,
+  pageKicker,
   percent,
   progressBar,
   progressRing,
@@ -90,23 +91,50 @@ function renderDashboard(container, data) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("学习概览")}
           <h1>${escapeHTML(data.greeting)}，${escapeHTML(userName)}</h1>
           <p class="page-subtitle">${escapeHTML(data.date_label)} · ${escapeHTML(
             data.weekday_label
           )}。${s.today_tasks_total ? `今天有 ${s.today_tasks_total} 个任务，先完成最重要的一件。` : "今天还没有排期，给自己安排一个清晰的小目标吧。"}</p>
         </div>
         <div class="page-actions">
-          <a class="btn btn-secondary" href="#/reports">${icon("file-text")}<span>学习报告</span></a>
-          <a class="btn btn-primary" href="#/planner">${icon("calendar-plus")}<span>规划今天</span></a>
+          <a class="btn btn-secondary" href="#/reports">${icon("file-text")}<span>查看学习报告</span></a>
+          <a class="btn btn-primary" href="#/planner">${icon("calendar-plus")}<span>安排今天</span></a>
         </div>
       </header>
+
+      ${
+        s.today_tasks_total === 0 && s.recent_average === null && s.study_days === 0
+          ? `<section class="start-guide" aria-labelledby="start-guide-title">
+              <div>
+                <p class="page-kicker">第一次使用</p>
+                <h2 id="start-guide-title">从一件小事开始</h2>
+                <p>先添加今天要做的事，或记录一次成绩。你用几分钟留下的记录，会慢慢变成看得见的学习进步。</p>
+              </div>
+              <div class="start-guide-steps">
+                <a class="start-guide-step" href="#/planner">
+                  <strong>1. 添加第一项任务</strong>
+                  <span>写下作业或复习目标，再安排时间。</span>
+                </a>
+                <a class="start-guide-step" href="#/analytics">
+                  <strong>2. 记录一次成绩</strong>
+                  <span>录入考试分数，开始观察变化。</span>
+                </a>
+                <a class="start-guide-step" href="#/notes">
+                  <strong>3. 写下第一篇笔记</strong>
+                  <span>整理课堂内容，之后可以生成闪卡。</span>
+                </a>
+              </div>
+            </section>`
+          : ""
+      }
 
       ${
         aiNeedsAttention
           ? `<div class="dashboard-ai-note">
               <span>${aiModeBadge(ai)}</span>
-              <p>AI 分析尚未全部连接真实模型，AI 功能会显示明确的演示标识。你可以在设置页查看配置状态。</p>
-              <a href="#/settings" class="text-link">检查 AI 配置 ${icon("arrow-right")}</a>
+              <p>AI 还在演示模式。每份分析都会标明结果来源；去设置里选择可用模型后，就能使用真实 AI。</p>
+              <a href="#/settings" class="text-link">选择 AI 模型 ${icon("arrow-right")}</a>
             </div>`
           : ""
       }
@@ -302,10 +330,10 @@ function renderDashboard(container, data) {
               </div>
             </div>
             <div class="quick-grid">
-              <a href="#/ai-toolbox" class="quick-tile"><span class="quick-icon blue">${icon("sparkles")}</span><span><strong>AI 工具箱</strong><small>作文、长难句、出题</small></span></a>
-              <a href="#/notes" class="quick-tile"><span class="quick-icon violet">${icon("notebook-pen")}</span><span><strong>智能笔记</strong><small>识别、纠错、图谱</small></span></a>
-              <a href="#/flashcards" class="quick-tile"><span class="quick-icon teal">${icon("layers")}</span><span><strong>闪卡复习</strong><small>按记忆曲线复习</small></span></a>
-              <a href="#/errors" class="quick-tile"><span class="quick-icon amber">${icon("clipboard-list")}</span><span><strong>错题本</strong><small>归纳薄弱知识点</small></span></a>
+              <a href="#/ai-toolbox" class="quick-tile"><span class="quick-icon blue">${icon("sparkles")}</span><span><strong>AI 学习助手</strong><small>作文、长难句、出题</small></span></a>
+              <a href="#/notes" class="quick-tile"><span class="quick-icon violet">${icon("notebook-pen")}</span><span><strong>课堂笔记</strong><small>识别、纠错、图谱</small></span></a>
+              <a href="#/flashcards" class="quick-tile"><span class="quick-icon teal">${icon("layers")}</span><span><strong>记忆闪卡</strong><small>按记忆曲线复习</small></span></a>
+              <a href="#/errors" class="quick-tile"><span class="quick-icon amber">${icon("clipboard-list")}</span><span><strong>错题复习</strong><small>归纳薄弱知识点</small></span></a>
             </div>
           </section>
 

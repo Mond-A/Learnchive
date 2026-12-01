@@ -11,6 +11,7 @@ import {
   formatDate,
   formatMinutes,
   formatTime,
+  pageKicker,
   progressBar,
   weeklyBars,
 } from "../ui.js";
@@ -79,8 +80,9 @@ function renderPage(container) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("专注计时")}
           <h1>一次只做一件事</h1>
-          <p class="page-subtitle">用番茄钟建立专注节奏，完成后自动记录学习时长。离开页面会结束当前计时。</p>
+          <p class="page-subtitle">选一个学习时长，专注完成眼前的任务。计时结束后会自动记录，方便回看今天的投入。</p>
         </div>
         <div class="page-actions">
           <a class="btn btn-secondary" href="#/reports">${icon("file-text")}<span>今日报告</span></a>

@@ -13,6 +13,7 @@ import {
   formatAgo,
   formatDate,
   formatDateTime,
+  pageKicker,
   subjectBadge,
 } from "../ui.js";
 
@@ -134,7 +135,7 @@ function noteEditorPanel() {
       ${emptyState({
         iconName: "notebook-pen",
         title: "选择或创建一篇笔记",
-        description: "用 Toast UI Editor 编辑 Markdown，用 KaTeX 渲染公式，AI 可以帮助识别、检查和整理知识点。",
+        description: "左边选择已有笔记，或新建一篇。可以输入文字、插入图片，也可以直接上传手写笔记照片让 AI 识别。",
         action: `<button type="button" class="btn btn-primary btn-sm" data-new-note>${icon("plus")} 新建笔记</button>`,
       })}
     </section>`;
@@ -212,8 +213,9 @@ function renderPage(container) {
     <div class="page-shell notes-page">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("课堂笔记")}
           <h1>把知识整理成自己的结构</h1>
-          <p class="page-subtitle">手写笔记数字化、AI 检查、公式渲染与知识点关系图，都在同一个工作区完成。</p>
+          <p class="page-subtitle">把课堂内容写成笔记，需要时用 AI 检查遗漏、整理知识点。支持文字、图片和数学公式。</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" data-recognize-note>${icon("scan-line")}<span>图片识别笔记</span></button>
@@ -345,7 +347,14 @@ function initEditor() {
 
 function destroyEditor() {
   try {
-    if (editor && typeof editor.destroy === "function") editor.destroy();
+    if (editor && typeof editor.destroy === "function") {
+      const root =
+        typeof editor.getRootElement === "function" ? editor.getRootElement() : null;
+      // Toast UI can throw when destroying a hidden preview pane after the
+      // user switches to the app's preview tab. Dropping the reference is
+      // enough here; the page DOM and editor listeners are removed with it.
+      if (state.activeTab === "edit" && (!root || root.isConnected)) editor.destroy();
+    }
   } catch {
     // editor already detached
   }

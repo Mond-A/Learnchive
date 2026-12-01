@@ -10,7 +10,19 @@ import {
   escapeHTML,
   formatMinutes,
   nl2br,
+  pageKicker,
 } from "../ui.js";
+
+const PROVIDER_LABELS = {
+  deepseek: "DeepSeek",
+  qwen: "Qwen",
+  kimi: "Kimi",
+  glm: "GLM",
+};
+
+function providerLabel(value) {
+  return PROVIDER_LABELS[String(value || "").toLowerCase()] || value || "";
+}
 
 const TOOLS = [
   {
@@ -61,7 +73,7 @@ function enginePill(label, engine) {
   const modeLabel = mode === "live" ? "真实模型" : mode === "demo" ? "演示模式" : "未配置";
   return `<span class="engine-pill ${modeClass}">
     <span class="engine-dot"></span>${escapeHTML(label)} · ${modeLabel}
-    <small>${escapeHTML(engine.provider || "")}${engine.model ? ` / ${escapeHTML(engine.model)}` : ""}</small>
+    <small>${escapeHTML(providerLabel(engine.provider))}${engine.model ? ` / ${escapeHTML(engine.model)}` : ""}</small>
   </span>`;
 }
 
@@ -76,11 +88,12 @@ function renderPage(container) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
-          <h1>AI 学习工具</h1>
-          <p class="page-subtitle">选择一个工具，输入材料后开始分析。所有结果都需要你核对。</p>
+          ${pageKicker("AI 学习助手")}
+          <h1>让 AI 当你的学习助教</h1>
+          <p class="page-subtitle">可以批改作文、润色表达、分析句子或生成练习题。AI 给的是初稿，最后仍要你自己核对。</p>
         </div>
         <div class="page-actions">
-          <a class="btn btn-secondary" href="#/settings">${icon("sliders-horizontal")}<span>AI 配置</span></a>
+          <a class="btn btn-secondary" href="#/settings">${icon("sliders-horizontal")}<span>选择 AI 模型</span></a>
         </div>
       </header>
 
@@ -92,8 +105,8 @@ function renderPage(container) {
         <div class="toolbox-status-note">
           <span>${
             demoOrUnavailable
-              ? "未完整配置真实模型。每次结果都会明确标记为演示模式。"
-              : "模型已连接。请核对关键事实与原文。"
+              ? "当前有部分 AI 功能使用演示结果，每份结果都会明确标记。"
+              : "AI 已连接，可以开始使用。请核对关键事实与原文。"
           }</span>
         </div>
       </div>
@@ -110,8 +123,8 @@ function renderPage(container) {
             </button>`
           ).join("")}
           <div class="toolbox-nav-footer">
-            <span>${icon("shield-check")} API Key 只保存在后端</span>
-            <a href="#/settings" class="text-link">查看配置状态 ${icon("arrow-right")}</a>
+            <span>${icon("shield-check")} AI 模型由管理员统一配置</span>
+            <a href="#/settings" class="text-link">查看可用模型 ${icon("arrow-right")}</a>
           </div>
         </aside>
 

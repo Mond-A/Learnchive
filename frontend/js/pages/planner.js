@@ -16,6 +16,7 @@ import {
   formatDate,
   formatMinutes,
   formatTime,
+  pageKicker,
   progressBar,
   relativeDay,
   subjectBadge,
@@ -184,12 +185,13 @@ function renderPage(container) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("任务与计划")}
           <h1>把任务变成可执行的计划</h1>
-          <p class="page-subtitle">记录作业、估算耗时，再用 AI 辅助识别与本地透明规则排期。你的修改始终优先。</p>
+          <p class="page-subtitle">先写下作业或复习目标，再估算需要多长时间。AI 只提供排期建议，你随时可以调整。</p>
         </div>
         <div class="page-actions">
-          <button type="button" class="btn btn-secondary" data-ai-recognize>${icon("scan-line")}<span>图片识别作业</span></button>
-          <button type="button" class="btn btn-primary" data-create-task>${icon("plus")}<span>新建任务</span></button>
+          <button type="button" class="btn btn-secondary" data-ai-recognize>${icon("scan-line")}<span>从作业图片识别</span></button>
+          <button type="button" class="btn btn-primary" data-create-task>${icon("plus")}<span>新建学习任务</span></button>
         </div>
       </header>
 
@@ -233,10 +235,10 @@ function renderPage(container) {
           <section class="card plan-card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">${icon("wand-sparkles")} 智能排期</h2>
-                <p class="card-subtitle">综合截止时间、优先级、难度和历史实际耗时。</p>
+                <h2 class="card-title">${icon("wand-sparkles")} 自动排期建议</h2>
+                <p class="card-subtitle">按截止时间、优先级、难度和你的可用时间给出建议，之后仍可手动调整。</p>
               </div>
-              <span class="local-rule-badge">本地规则</span>
+              <span class="local-rule-badge">可修改</span>
             </div>
             <form id="plan-form" class="plan-form">
               <div class="form-grid form-grid-2">
@@ -256,7 +258,7 @@ function renderPage(container) {
                 </label>
               </div>
               <button type="submit" class="btn btn-primary btn-full" data-plan-submit>
-                ${icon("sparkles")}<span>生成智能排期</span>
+                ${icon("sparkles")}<span>生成排期建议</span>
               </button>
               <p class="field-hint">${icon("info")} 排期建议不会自动覆盖任务；你确认后才会写入计划时间。</p>
             </form>

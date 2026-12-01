@@ -10,6 +10,7 @@ import {
   emptyState,
   escapeHTML,
   formatDate,
+  pageKicker,
   subjectBadge,
 } from "../ui.js";
 
@@ -137,8 +138,9 @@ function renderPage(container) {
     <div class="page-shell">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("错题复习")}
           <h1>把错误变成下一次的得分点</h1>
-          <p class="page-subtitle">记录错题、正确答案和错因，按知识点归类并安排复习。重点不是抄题，而是弄清楚为什么错。</p>
+          <p class="page-subtitle">把做错的题和错因记下来，按知识点整理，之后有针对性地复习。重点不是抄题，而是知道下次怎么避免。</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-secondary" data-exam-analysis>${icon("scan-line")}<span>试卷分析</span></button>

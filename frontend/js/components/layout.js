@@ -7,28 +7,78 @@ export const NAV_GROUPS = [
   {
     label: "学习总览",
     items: [
-      { route: "dashboard", label: "首页", icon: "layout-dashboard" },
-      { route: "planner", label: "学习规划", icon: "calendar-days" },
-      { route: "analytics", label: "成绩分析", icon: "chart-line" },
-      { route: "ai-toolbox", label: "AI 工具箱", icon: "sparkles" },
-      { route: "notes", label: "智能笔记", icon: "notebook-pen" },
+      {
+        route: "dashboard",
+        label: "学习概览",
+        icon: "layout-dashboard",
+        description: "今天的任务、专注记录和整体进度",
+      },
+      {
+        route: "planner",
+        label: "任务与计划",
+        icon: "calendar-days",
+        description: "记录作业、安排今天要做的事",
+      },
+      {
+        route: "analytics",
+        label: "成绩分析",
+        icon: "chart-line",
+        description: "查看考试记录和成绩变化",
+      },
+      {
+        route: "ai-toolbox",
+        label: "AI 学习助手",
+        icon: "sparkles",
+        description: "批改作文、润色表达、分析句子和出题",
+      },
+      {
+        route: "notes",
+        label: "课堂笔记",
+        icon: "notebook-pen",
+        description: "整理笔记、公式和知识点",
+      },
     ],
   },
   {
     label: "学习工具",
     items: [
-      { route: "focus", label: "专注时钟", icon: "timer" },
-      { route: "flashcards", label: "闪卡复习", icon: "layers" },
-      { route: "errors", label: "错题本", icon: "clipboard-list" },
-      { route: "reports", label: "学习报告", icon: "file-text" },
+      {
+        route: "focus",
+        label: "专注计时",
+        icon: "timer",
+        description: "用番茄钟记录专注时间",
+      },
+      {
+        route: "flashcards",
+        label: "记忆闪卡",
+        icon: "layers",
+        description: "用主动回忆复习重点知识",
+      },
+      {
+        route: "errors",
+        label: "错题复习",
+        icon: "clipboard-list",
+        description: "整理错题、分析原因并安排复习",
+      },
+      {
+        route: "reports",
+        label: "学习报告",
+        icon: "file-text",
+        description: "回看一天的学习记录和小结",
+      },
     ],
   },
 ];
 
-const SETTINGS_ITEM = { route: "settings", label: "设置", icon: "settings" };
+const SETTINGS_ITEM = {
+  route: "settings",
+  label: "设置",
+  icon: "settings",
+  description: "个人资料、学习偏好和 AI 模型",
+};
 
 function navItem(item) {
-  return `<a class="nav-item" href="#/${item.route}" data-route="${item.route}">
+  return `<a class="nav-item" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">
     <span class="nav-icon">${icon(item.icon)}</span>
     <span>${item.label}</span>
   </a>`;
@@ -70,7 +120,7 @@ export function mountLayout(root) {
         </nav>
 
         <div class="sidebar-bottom">
-          <a class="nav-item nav-settings" href="#/settings" data-route="settings">
+          <a class="nav-item nav-settings" href="#/settings" data-route="settings" title="${SETTINGS_ITEM.description}">
             <span class="nav-icon">${icon("settings")}</span><span>设置</span>
           </a>
           <a class="sidebar-user" href="#/settings" data-route="settings" aria-label="打开个人设置">
@@ -250,7 +300,9 @@ export function applyMeta(meta) {
     detail = "结果仅供体验";
   } else {
     const providerName = (provider) =>
-      ({ deepseek: "DeepSeek", qwen: "Qwen" })[String(provider || "").toLowerCase()] || provider;
+      ({ deepseek: "DeepSeek", qwen: "Qwen", kimi: "Kimi", glm: "GLM" })[
+        String(provider || "").toLowerCase()
+      ] || provider;
     label = "AI 已连接";
     detail = [ai.text?.provider, ai.vision?.provider]
       .filter(Boolean)

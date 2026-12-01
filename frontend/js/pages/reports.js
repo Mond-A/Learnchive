@@ -9,6 +9,7 @@ import {
   formatDateTime,
   formatMinutes,
   formatTime,
+  pageKicker,
   progressBar,
   progressRing,
   subjectBadge,
@@ -61,8 +62,9 @@ function renderPage(container) {
     <div class="page-shell report-page">
       <header class="page-header">
         <div class="page-heading">
+          ${pageKicker("学习报告")}
           <h1>${escapeHTML(report.date_label)} · ${escapeHTML(report.weekday)}</h1>
-          <p class="page-subtitle">${report.is_today ? "今天的学习轨迹还在继续。" : "回看已发生的学习，找到可以调整的节奏。"} 本报告由本地学习数据自动汇总。</p>
+          <p class="page-subtitle">${report.is_today ? "今天的学习记录会持续更新。" : "回看这一天的学习，看看哪些安排有效、哪些可以调整。"}报告内容全部来自你的本地学习记录。</p>
         </div>
         <div class="page-actions report-actions">
           <div class="report-date-nav">

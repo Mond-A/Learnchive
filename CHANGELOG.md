@@ -1,5 +1,38 @@
 # Changelog
 
+## v2.3.0 — 2026-12-02
+
+### 界面与体验
+
+- 全站迁移到 Material Design 3 Expressive，使用本地 MICL v9.1.2 组件。
+- 桌面使用 Navigation Drawer，平板使用 Navigation Rail，移动端使用 Navigation Bar + Bottom Sheet。
+- 重构 Dashboard、Planner、Analytics、AI Toolbox、Notes、Focus、Flashcards、Errors、Reports 和 Settings。
+- 设置页移除 Fluent UI / Mica 运行时视觉层，改用原生语义表单、M3 Token 与 MICL 控件。
+- 登录、注册、访客切换页和公共导航同步新的 M3 视觉系统。
+- 更新空状态、首次使用引导、分色指标卡、图表色板和响应式布局。
+- 移除旧 `learning-theme.css` 引用，并从生产页面移除 Fluent token/global 样式。
+
+### 主题
+
+- 完整的 Material 3 浅色/深色 color roles。
+- Display / Headline / Title / Body / Label 字体层级。
+- Shape、state、elevation Token。
+- 浅色、深色、跟随系统三种主题模式；登录页、应用、图表和 browser theme-color 同步。
+
+### 依赖与兼容性
+
+- MICL v9.1.2，MIT，固定提交 `743824131ab588062ea28ae151bb98c9be2577fe`，资源本地化。
+- Beer CSS v5.0.3 仅评估，不引入运行时。
+- Material Web 仅作设计参考。
+- `docs/THIRD_PARTY_UI.md` 更新许可证与取舍记录。
+- Flask + 原生 JavaScript 架构、API、数据库、认证和核心业务逻辑保持不变。
+
+### 验证
+
+- 185 个后端测试通过。
+- JavaScript 语法检查、Python compileall、git diff --check 通过。
+- 浏览器桌面/平板/移动端截图和交互检查完成，未发现意外 JS 异常或横向溢出。
+
 ## v2.2.0 — 2026-11-30
 
 ### 界面与体验

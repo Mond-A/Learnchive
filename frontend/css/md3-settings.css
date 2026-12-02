@@ -1,0 +1,967 @@
+/* Settings route on Material 3 tokens.
+   The settings form still uses the existing Fluent primitives for their
+   validated form behaviour; this file replaces their visual treatment and
+   the old settings layout surfaces with M3 colour, shape and typography. */
+
+body[data-route="settings"] {
+  color-scheme: light;
+  background: var(--md-sys-color-surface) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font-family: var(--md-ref-typeface-plain);
+
+  /* Fluent's form primitives still provide validation and keyboard handling;
+     these tokens replace Fluent's visual language with M3 roles. */
+  --colorNeutralBackground1: var(--md-sys-color-surface-container-highest);
+  --colorNeutralBackground1Hover: var(--md-sys-color-surface-container-high);
+  --colorNeutralBackground1Pressed: var(--md-sys-color-surface-container-high);
+  --colorNeutralBackground2: var(--md-sys-color-surface-container);
+  --colorNeutralBackground3: var(--md-sys-color-surface-container-low);
+  --colorNeutralForeground1: var(--md-sys-color-on-surface);
+  --colorNeutralForeground2: var(--md-sys-color-on-surface-variant);
+  --colorNeutralForeground3: var(--md-sys-color-outline);
+  --colorNeutralForegroundOnBrand: var(--md-sys-color-on-primary);
+  --colorNeutralStroke1: var(--md-sys-color-outline-variant);
+  --colorNeutralStroke1Hover: var(--md-sys-color-outline);
+  --colorNeutralStroke1Pressed: var(--md-sys-color-primary);
+  --colorNeutralStrokeAccessible: var(--md-sys-color-on-surface-variant);
+  --colorNeutralStroke2: var(--md-sys-color-outline-variant);
+  --colorBrandBackground: var(--md-sys-color-primary);
+  --colorBrandBackgroundHover: var(--primary-hover);
+  --colorBrandBackgroundPressed: var(--md-sys-color-primary);
+  --colorBrandForeground1: var(--md-sys-color-primary);
+  --colorBrandForegroundLink: var(--md-sys-color-primary);
+  --colorBrandStroke1: var(--md-sys-color-primary);
+  --colorCompoundBrandBackground: var(--md-sys-color-primary);
+  --colorCompoundBrandBackgroundHover: var(--primary-hover);
+  --colorCompoundBrandBackgroundPressed: var(--md-sys-color-primary);
+  --colorCompoundBrandForeground1: var(--md-sys-color-primary);
+  --colorNeutralShadowAmbient: transparent;
+  --colorNeutralShadowKey: transparent;
+  --borderRadiusMedium: var(--md-sys-shape-corner-small);
+  --borderRadiusLarge: var(--md-sys-shape-corner-medium);
+  --fontFamilyBase: var(--md-ref-typeface-plain);
+}
+
+[data-theme="dark"] body[data-route="settings"] {
+  color-scheme: dark;
+  --colorNeutralBackground1: var(--md-sys-color-surface-container-high);
+  --colorNeutralBackground1Hover: var(--md-sys-color-surface-container-highest);
+  --colorNeutralBackground2: var(--md-sys-color-surface-container);
+  --colorNeutralBackground3: var(--md-sys-color-surface-container-low);
+  --colorNeutralForeground1: var(--md-sys-color-on-surface);
+  --colorNeutralForeground2: var(--md-sys-color-on-surface-variant);
+  --colorNeutralForeground3: var(--md-sys-color-outline);
+  --colorNeutralStroke1: var(--md-sys-color-outline-variant);
+  --colorNeutralStrokeAccessible: var(--md-sys-color-outline);
+}
+
+body[data-route="settings"] .sfl-field fluent-text-input,
+body[data-route="settings"] .sfl-field fluent-dropdown,
+body[data-route="settings"] .sfl-field fluent-switch,
+body[data-route="settings"] .sfl-field fluent-checkbox {
+  font-family: var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-field fluent-text-input::part(root),
+body[data-route="settings"] .sfl-field fluent-text-input::part(control) {
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+
+body[data-route="settings"] .app-main {
+  background: transparent;
+}
+
+body[data-route="settings"] .sfl-settings-page {
+  max-width: var(--lc-content-max);
+}
+
+/* Base layout classes formerly supplied by settings-fluent.css. */
+body[data-route="settings"] .sfl-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+body[data-route="settings"] .sfl-page-heading {
+  max-width: 760px;
+}
+
+body[data-route="settings"] .sfl-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+body[data-route="settings"] .sfl-settings-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+body[data-route="settings"] .sfl-settings-content {
+  min-width: 0;
+}
+
+body[data-route="settings"] .sfl-profile-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+body[data-route="settings"] .sfl-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+body[data-route="settings"] .sfl-field-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body[data-route="settings"] .sfl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+body[data-route="settings"] .sfl-appearance-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+body[data-route="settings"] .sfl-inline-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+body[data-route="settings"] .sfl-engine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+body[data-route="settings"] .sfl-demo-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+}
+
+body[data-route="settings"] .sfl-demo-counts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+}
+
+body[data-route="settings"] .sfl-demo-counts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+body[data-route="settings"] .sfl-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+body[data-route="settings"] .sfl-about-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body[data-route="settings"] .sfl-about-grid > * {
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+body[data-route="settings"] .sfl-native-input,
+body[data-route="settings"] .sfl-native-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font: 400 0.875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-native-input:focus,
+body[data-route="settings"] .sfl-native-select:focus {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+}
+
+body[data-route="settings"] .sfl-field-message {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.6875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-native-switch,
+body[data-route="settings"] .sfl-native-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--md-sys-color-primary);
+}
+
+body[data-route="settings"] .sfl-color-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 6px 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+body[data-route="settings"] .sfl-color-control input[type="color"] {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+}
+
+body[data-route="settings"] .sfl-color-control span {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--md-sys-color-outline);
+}
+
+body[data-route="settings"] .sfl-status-dot-live {
+  background: var(--md-sys-color-success);
+}
+
+body[data-route="settings"] .sfl-status-dot-demo {
+  background: var(--md-sys-color-tertiary);
+}
+
+body[data-route="settings"] .sfl-help-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+body[data-route="settings"] .sfl-help-button:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+body[data-route="settings"] .sfl-form-status:not(:empty) {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.6875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-tooltip {
+  display: none;
+}
+
+body[data-route="settings"] .sfl-help-button:hover + .sfl-tooltip,
+body[data-route="settings"] .sfl-help-button:focus-visible + .sfl-tooltip {
+  display: block;
+  position: absolute;
+  z-index: 5;
+  max-width: 260px;
+  margin-top: 36px;
+  padding: 8px 10px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: 400 0.75rem/1.35rem var(--md-ref-typeface-plain);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+body[data-route="settings"] .sfl-section-tools {
+  position: relative;
+}
+
+body[data-route="settings"] dialog.sfl-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+}
+
+body[data-route="settings"] dialog.sfl-dialog::backdrop {
+  background: color-mix(in srgb, var(--md-sys-color-scrim) 42%, transparent);
+}
+
+body[data-route="settings"] .sfl-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body[data-route="settings"] .sfl-dialog-body h2 {
+  margin: 0;
+  font: 600 1.25rem/1.5rem var(--md-ref-typeface-brand);
+}
+
+body[data-route="settings"] .sfl-dialog-body p {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.8125rem/1.6 var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-page-header {
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+body[data-route="settings"] .sfl-page-heading h1 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font: 700 clamp(1.75rem, 2.8vw, 2.25rem) / 1.2 var(--md-ref-typeface-brand);
+  letter-spacing: -0.025em;
+}
+
+body[data-route="settings"] .sfl-page-heading p {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.8125rem/1.65 var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-page-heading .page-kicker {
+  margin-bottom: 8px;
+}
+
+body[data-route="settings"] .sfl-action-link {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-primary);
+  font: 500 0.8125rem/1.25rem var(--md-ref-typeface-plain);
+  text-decoration: none;
+}
+
+body[data-route="settings"] .sfl-action-link:hover {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+body[data-route="settings"] .sfl-settings-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+body[data-route="settings"] .sfl-section-nav {
+  position: sticky;
+  top: calc(var(--lc-appbar-height) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 0;
+  border-radius: 28px 28px 28px 8px;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+body[data-route="settings"] .sfl-section-nav-label {
+  margin: 4px 10px 8px;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
+  letter-spacing: 0.03em;
+}
+
+body[data-route="settings"] .sfl-section-link {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.8125rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-section-link:hover {
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-section-link.is-active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+body[data-route="settings"] .sfl-section-link-icon {
+  color: currentColor;
+}
+
+body[data-route="settings"] .sfl-settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+body[data-route="settings"] .sfl-section {
+  padding: 24px;
+  border: 0;
+  border-radius: 28px 28px 28px 8px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: none;
+}
+
+body[data-route="settings"] .sfl-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+body[data-route="settings"] .sfl-section-head h2 {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font: 600 1.25rem/1.5rem var(--md-ref-typeface-brand);
+  letter-spacing: -0.015em;
+}
+
+body[data-route="settings"] .sfl-section-head p {
+  margin: 4px 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.75rem/1.5rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-section-number {
+  color: var(--md-sys-color-outline);
+  font: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-profile-layout {
+  gap: 24px;
+}
+
+body[data-route="settings"] .sfl-profile-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px 24px 24px 8px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+body[data-route="settings"] .sfl-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+body[data-route="settings"] .sfl-profile-preview > strong {
+  color: inherit;
+  font: 600 1rem/1.5rem var(--md-ref-typeface-brand);
+}
+
+body[data-route="settings"] .sfl-profile-preview > span:not(.sfl-avatar):not(.sfl-profile-since) {
+  color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 75%, transparent);
+}
+
+body[data-route="settings"] .sfl-profile-stats {
+  border-color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 18%, transparent);
+}
+
+body[data-route="settings"] .sfl-profile-stats strong,
+body[data-route="settings"] .sfl-profile-stats span {
+  color: inherit;
+}
+
+body[data-route="settings"] .sfl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+body[data-route="settings"] .sfl-field-grid {
+  display: grid;
+  gap: 16px;
+}
+
+body[data-route="settings"] .sfl-field label,
+body[data-route="settings"] .sfl-field > span {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.75rem/1rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-field fluent-text-input::part(control),
+body[data-route="settings"] .sfl-field fluent-dropdown::part(control) {
+  min-height: 48px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-readonly-field {
+  padding: 13px 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-readonly-field > span {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+body[data-route="settings"] .sfl-readonly-field > strong {
+  color: var(--md-sys-color-on-surface);
+}
+
+body[data-route="settings"] .sfl-color-control {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+body[data-route="settings"] .sfl-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+body[data-route="settings"] fluent-button[appearance="primary"]::part(control) {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] fluent-button[appearance="outline"]::part(control) {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font: 500 0.875rem/1.25rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-appearance-grid {
+  gap: 18px;
+}
+
+body[data-route="settings"] .sfl-toggle-row {
+  padding: 16px;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-inline-label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+body[data-route="settings"] .sfl-section-tools {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+body[data-route="settings"] .sfl-status-pill {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 0.6875rem/1rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-status-pill.sfl-status-live {
+  border-color: transparent;
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-on-success-container);
+}
+
+body[data-route="settings"] .sfl-status-pill.sfl-status-demo {
+  border-color: transparent;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+body[data-route="settings"] .sfl-infobar {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-tertiary-container) !important;
+  color: var(--md-sys-color-on-tertiary-container) !important;
+}
+
+body[data-route="settings"] .sfl-infobar-unavailable {
+  background: var(--md-sys-color-error-container) !important;
+  color: var(--md-sys-color-on-error-container) !important;
+}
+
+body[data-route="settings"] .sfl-engine {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-engine.sfl-engine-live {
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-on-success-container);
+}
+
+body[data-route="settings"] .sfl-engine.sfl-engine-demo {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+body[data-route="settings"] .sfl-engine-head,
+body[data-route="settings"] .sfl-engine-details {
+  border-color: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+body[data-route="settings"] .sfl-engine-icon {
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+
+body[data-route="settings"] .sfl-demo-summary,
+body[data-route="settings"] .sfl-demo-counts,
+body[data-route="settings"] .sfl-about-grid {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-demo-badge {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+body[data-route="settings"] .sfl-fineprint,
+body[data-route="settings"] .sfl-muted {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+body[data-route="settings"] .sfl-dialog {
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+@media (max-width: 1100px) {
+  body[data-route="settings"] .sfl-settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-route="settings"] .sfl-section-nav {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+
+  body[data-route="settings"] .sfl-section-nav-label {
+    grid-column: 1 / -1;
+  }
+
+  body[data-route="settings"] .sfl-section-link {
+    min-height: 42px;
+    padding: 8px 9px;
+    font-size: 0.75rem;
+  }
+
+  body[data-route="settings"] .sfl-field-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-route="settings"] .sfl-about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-route="settings"] .sfl-profile-layout {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  body[data-route="settings"] .sfl-settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-route="settings"] .sfl-section-nav {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--md-sys-shape-corner-large);
+  }
+
+  body[data-route="settings"] .sfl-section-nav-label {
+    grid-column: 1 / -1;
+  }
+
+  body[data-route="settings"] .sfl-section-link {
+    min-height: 42px;
+    padding: 8px 9px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  body[data-route="settings"] .sfl-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  body[data-route="settings"] .sfl-section {
+    padding: 18px;
+    border-radius: 24px 24px 24px 8px;
+  }
+
+  body[data-route="settings"] .sfl-section-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-route="settings"] .sfl-profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-route="settings"] .sfl-field-grid,
+  body[data-route="settings"] .sfl-field-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-route="settings"] .sfl-engine-grid,
+  body[data-route="settings"] .sfl-about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-route="settings"] .sfl-demo-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-route="settings"] .sfl-field-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+body[data-route="settings"] .sfl-profile-stats {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+body[data-route="settings"] .sfl-profile-stats > div {
+  flex: 1;
+  padding-top: 10px;
+}
+
+body[data-route="settings"] .sfl-engine {
+  padding: 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container);
+}
+
+body[data-route="settings"] .sfl-engine.sfl-engine-live {
+  border-color: color-mix(in srgb, var(--md-sys-color-success) 35%, var(--md-sys-color-outline-variant));
+  background: var(--md-sys-color-success-container);
+  color: var(--md-sys-color-on-success-container);
+}
+
+body[data-route="settings"] .sfl-engine.sfl-engine-demo {
+  border-color: color-mix(in srgb, var(--md-sys-color-tertiary) 35%, var(--md-sys-color-outline-variant));
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+
+body[data-route="settings"] .sfl-engine-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+body[data-route="settings"] .sfl-engine-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+}
+
+body[data-route="settings"] .sfl-engine-icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+body[data-route="settings"] .sfl-engine-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+body[data-route="settings"] .sfl-engine-title strong {
+  color: inherit;
+  font: 600 0.8125rem/1.2rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-engine-title span {
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.6875rem/1rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-engine-details {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+body[data-route="settings"] .sfl-engine-details > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+}
+
+body[data-route="settings"] .sfl-engine-details dt,
+body[data-route="settings"] .sfl-engine-details dd {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.6875rem/1.4rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-engine-details dd {
+  color: var(--md-sys-color-on-surface);
+}
+
+body[data-route="settings"] .sfl-infobar {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  margin-block: 12px;
+}
+
+body[data-route="settings"] .sfl-infobar p {
+  margin: 3px 0 0;
+  color: inherit;
+  font: 400 0.6875rem/1.4rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-section-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+body[data-route="settings"] .sfl-policy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.75rem;
+}
+
+body[data-route="settings"] .sfl-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+body[data-route="settings"] .sfl-details summary {
+  cursor: pointer;
+  color: var(--md-sys-color-primary);
+  font: 500 0.75rem/1.5rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-details-body pre {
+  overflow: auto;
+  padding: 12px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font: 400 0.6875rem/1.5 var(--font-mono);
+}
+
+body[data-route="settings"] .sfl-about-card h3 {
+  margin: 0 0 8px;
+  font: 600 0.8125rem/1.2rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-about-card p,
+body[data-route="settings"] .sfl-about-card dd {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font: 400 0.6875rem/1.45rem var(--md-ref-typeface-plain);
+}
+
+body[data-route="settings"] .sfl-about-card dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+body[data-route="settings"] .sfl-about-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body[data-route="settings"] .sfl-about-card dt {
+  margin: 0;
+}

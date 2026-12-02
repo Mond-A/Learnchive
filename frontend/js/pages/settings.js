@@ -40,17 +40,14 @@ AI_VISION_API_KEY=your_vision_key
 AI_VISION_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 AI_VISION_MODEL=qwen-vl-max`;
 
-const FLUENT_STYLES = ["/css/settings-fluent.css"];
+const SETTINGS_STYLES = ["/css/md3-settings.css"];
 const THEME_KEY = "studyflow.settings.theme";
 const FOLLOW_SYSTEM_KEY = "studyflow.settings.follow-system";
 const REDUCE_MOTION_KEY = "studyflow.settings.reduce-motion";
-const FLUENT_ENTRY = "../../vendor/fluent/3.2.1/fluent-entry.js";
 
 let pageController = null;
 let pageEvents = null;
 let settingsData = null;
-let fluentApi = null;
-let fluentPromise = null;
 let stylePromise = null;
 let themeMedia = null;
 let motionMedia = null;
@@ -61,7 +58,7 @@ let reduceMotion = false;
 
 function loadStyles() {
   if (stylePromise) return stylePromise;
-  stylePromise = Promise.all(FLUENT_STYLES.map((href) => new Promise((resolve, reject) => {
+  stylePromise = Promise.all(SETTINGS_STYLES.map((href) => new Promise((resolve, reject) => {
     const absolute = new URL(href, window.location.href).href;
     const existing = [...document.querySelectorAll("link[data-settings-fluent]")]
       .find((link) => link.href === absolute);
@@ -84,24 +81,9 @@ function loadStyles() {
   return stylePromise;
 }
 
-function loadFluent() {
-  if (fluentPromise) return fluentPromise;
-  fluentPromise = import(FLUENT_ENTRY).then((module) => {
-    fluentApi = module;
-    return module;
-  });
-  return fluentPromise;
-}
-
 async function ensureFluentAssets() {
-  await Promise.all([loadStyles(), loadFluent()]);
-  const tags = [
-    "fluent-button", "fluent-text-input", "fluent-field", "fluent-dropdown",
-    "fluent-listbox", "fluent-option", "fluent-switch", "fluent-checkbox",
-    "fluent-dialog", "fluent-dialog-body", "fluent-tooltip",
-  ];
-  await Promise.all(tags.map((tag) => customElements.whenDefined(tag)));
-  return fluentApi;
+  await loadStyles();
+  return null;
 }
 
 function systemTheme() {
@@ -131,9 +113,6 @@ function readThemePreferences() {
 function applyTheme(mode) {
   themeMode = mode === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = themeMode;
-  if (fluentApi) {
-    fluentApi.applyFluentTheme(themeMode === "dark" ? fluentApi.webDarkTheme : fluentApi.webLightTheme);
-  }
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
     themeMeta.content = themeMode === "dark" ? "#202020" : "#f3f2f1";
@@ -181,24 +160,13 @@ function nextPaint() {
 
 async function setDropdownValue(dropdown, value) {
   if (!dropdown) return;
-  await customElements.whenDefined("fluent-dropdown");
-  await dropdown.updateComplete;
-  await nextPaint();
-  const index = (dropdown.options || []).findIndex((option) => option.value === value);
+  const index = [...(dropdown.options || [])].findIndex((option) => option.value === value);
   if (index < 0) return;
-  try {
-    dropdown.selectOption(index, false);
-  } catch (error) {
-    console.warn("Fluent dropdown default selection failed", error);
-  }
+  dropdown.selectedIndex = index;
 }
 
 function getDropdownValue(dropdown) {
-  if (!dropdown) return "";
-  return dropdown.value
-    || dropdown.selectedOptions?.[0]?.value
-    || dropdown.querySelector("fluent-option[selected]")?.value
-    || "";
+  return dropdown?.value || "";
 }
 
 function setButtonBusy(button, busy, text = "处理中…") {
@@ -276,27 +244,27 @@ function aiModelForm(ai) {
   return `<form id="ai-model-form" class="sfl-form sfl-ai-model-form">
     ${errorHtml}
     <div class="sfl-field-grid">
-      <fluent-field class="sfl-field">
-        <label slot="label" for="sfl-ai-text-model">文字任务使用的模型</label>
-        <select slot="input" id="sfl-ai-text-model" name="text_model_id" class="sfl-native-select">
+      <div class="sfl-field">
+        <label for="sfl-ai-text-model">文字任务使用的模型</label>
+        <select id="sfl-ai-text-model" name="text_model_id" class="sfl-native-select">
           ${aiModelOptions(catalog, "text", selection.text_model_id)}
         </select>
-        <span slot="message">批改作文、润色表达、出题、分析错题和生成闪卡时会用到。</span>
-      </fluent-field>
-      <fluent-field class="sfl-field">
-        <label slot="label" for="sfl-ai-vision-model">图片任务使用的模型</label>
-        <select slot="input" id="sfl-ai-vision-model" name="vision_model_id" class="sfl-native-select">
+        <span class="sfl-field-message">批改作文、润色表达、出题、分析错题和生成闪卡时会用到。</span>
+      </div>
+      <div class="sfl-field">
+        <label for="sfl-ai-vision-model">图片任务使用的模型</label>
+        <select id="sfl-ai-vision-model" name="vision_model_id" class="sfl-native-select">
           ${aiModelOptions(catalog, "vision", selection.vision_model_id)}
         </select>
-        <span slot="message">识别作业照片、分析试卷图片和批改图片作文时会用到。</span>
-      </fluent-field>
+        <span class="sfl-field-message">识别作业照片、分析试卷图片和批改图片作文时会用到。</span>
+      </div>
     </div>
     <p class="sfl-muted">列表只显示管理员已经开放并配置好的模型。不确定选哪个时，保留“使用系统默认”即可；测试连接只检查模型能否响应，不会保存你的作业内容。</p>
     <div class="sfl-form-actions">
-      <fluent-button id="sfl-ai-save" type="submit" appearance="primary">保存模型设置</fluent-button>
-      <fluent-button id="sfl-ai-reset" type="button" appearance="outline">恢复默认</fluent-button>
-      <fluent-button id="sfl-ai-test-text" type="button" appearance="outline">测试文字模型</fluent-button>
-      <fluent-button id="sfl-ai-test-vision" type="button" appearance="outline">测试图片模型</fluent-button>
+      <button class="micl-button-filled-m" id="sfl-ai-save" type="submit">保存模型设置</button>
+      <button class="micl-button-outlined-m" id="sfl-ai-reset" type="button">恢复默认</button>
+      <button class="micl-button-outlined-m" id="sfl-ai-test-text" type="button">测试文字模型</button>
+      <button class="micl-button-outlined-m" id="sfl-ai-test-vision" type="button">测试图片模型</button>
       <span class="sfl-form-status" id="sfl-ai-status" role="status"></span>
     </div>
   </form>`;
@@ -375,28 +343,28 @@ function renderPage(container) {
 
               <form id="profile-form" class="sfl-form">
                 <div class="sfl-field-grid">
-                  <fluent-field class="sfl-field">
-                    <label slot="label" for="sfl-display-name">显示名称</label>
-                    <fluent-text-input slot="input" id="sfl-display-name" name="display_name" value="${escapeHTML(user.display_name || "")}" maxlength="40" required></fluent-text-input>
-                  </fluent-field>
-                  <fluent-field class="sfl-field">
-                    <label slot="label" for="sfl-email">邮箱（可选）</label>
-                    <fluent-text-input slot="input" id="sfl-email" name="email" type="email" value="${escapeHTML(user.email || "")}" maxlength="120" placeholder="用于标识，不会发送邮件"></fluent-text-input>
-                  </fluent-field>
-                  <fluent-field class="sfl-field">
-                    <label slot="label" for="sfl-avatar-color">头像颜色</label>
-                    <div slot="input" class="sfl-color-control">
+                  <div class="sfl-field">
+                    <label for="sfl-display-name">显示名称</label>
+                    <input class="input sfl-native-input" id="sfl-display-name" name="display_name" value="${escapeHTML(user.display_name || "")}" maxlength="40" required>
+                  </div>
+                  <div class="sfl-field">
+                    <label for="sfl-email">邮箱（可选）</label>
+                    <input class="input sfl-native-input" id="sfl-email" name="email" type="email" value="${escapeHTML(user.email || "")}" maxlength="120" placeholder="用于标识，不会发送邮件">
+                  </div>
+                  <div class="sfl-field">
+                    <label for="sfl-avatar-color">头像颜色</label>
+                    <div class="sfl-color-control">
                       <input id="sfl-avatar-color" name="avatar_color" type="color" value="${escapeHTML(user.avatar_color || "#2563eb")}">
                       <span id="sfl-avatar-color-value">${escapeHTML(user.avatar_color || "#2563eb")}</span>
                     </div>
-                  </fluent-field>
+                  </div>
                   <div class="sfl-readonly-field">
                     <span>账号</span>
                     <strong>${escapeHTML(user.username)} · 单用户本地模式</strong>
                   </div>
                 </div>
                 <div class="sfl-form-actions">
-                  <fluent-button id="sfl-save-profile" type="submit" appearance="primary">保存资料</fluent-button>
+                  <button class="micl-button-filled-m" id="sfl-save-profile" type="submit">保存资料</button>
                   <span class="sfl-form-status" id="sfl-profile-status" role="status"></span>
                 </div>
               </form>
@@ -407,29 +375,29 @@ function renderPage(container) {
             ${sectionHead("sfl-preferences", "学习偏好", "影响首页目标、番茄钟和报告中的时间计算。", "02")}
             <form id="preferences-form" class="sfl-form">
               <div class="sfl-field-grid sfl-field-grid-4">
-                <fluent-field class="sfl-field">
-                  <label slot="label" for="sfl-daily-goal">每日学习目标（分钟）</label>
-                  <fluent-text-input slot="input" id="sfl-daily-goal" name="daily_goal_minutes" type="number" value="${user.daily_goal_minutes}" inputmode="numeric"></fluent-text-input>
-                  <span slot="message">15–720 分钟</span>
-                </fluent-field>
-                <fluent-field class="sfl-field">
-                  <label slot="label" for="sfl-pomodoro">番茄钟时长（分钟）</label>
-                  <fluent-text-input slot="input" id="sfl-pomodoro" name="pomodoro_minutes" type="number" value="${user.pomodoro_minutes}" inputmode="numeric"></fluent-text-input>
-                  <span slot="message">1–120 分钟</span>
-                </fluent-field>
-                <fluent-field class="sfl-field">
-                  <label slot="label" for="sfl-short-break">短休息（分钟）</label>
-                  <fluent-text-input slot="input" id="sfl-short-break" name="short_break_minutes" type="number" value="${user.short_break_minutes}" inputmode="numeric"></fluent-text-input>
-                  <span slot="message">1–60 分钟</span>
-                </fluent-field>
-                <fluent-field class="sfl-field">
-                  <label slot="label" for="sfl-long-break">长休息（分钟）</label>
-                  <fluent-text-input slot="input" id="sfl-long-break" name="long_break_minutes" type="number" value="${user.long_break_minutes}" inputmode="numeric"></fluent-text-input>
-                  <span slot="message">1–120 分钟</span>
-                </fluent-field>
+                <div class="sfl-field">
+                  <label for="sfl-daily-goal">每日学习目标（分钟）</label>
+                  <input class="input sfl-native-input" id="sfl-daily-goal" name="daily_goal_minutes" type="number" value="${user.daily_goal_minutes}" inputmode="numeric">
+                  <span class="sfl-field-message">15–720 分钟</span>
+                </div>
+                <div class="sfl-field">
+                  <label for="sfl-pomodoro">番茄钟时长（分钟）</label>
+                  <input class="input sfl-native-input" id="sfl-pomodoro" name="pomodoro_minutes" type="number" value="${user.pomodoro_minutes}" inputmode="numeric">
+                  <span class="sfl-field-message">1–120 分钟</span>
+                </div>
+                <div class="sfl-field">
+                  <label for="sfl-short-break">短休息（分钟）</label>
+                  <input class="input sfl-native-input" id="sfl-short-break" name="short_break_minutes" type="number" value="${user.short_break_minutes}" inputmode="numeric">
+                  <span class="sfl-field-message">1–60 分钟</span>
+                </div>
+                <div class="sfl-field">
+                  <label for="sfl-long-break">长休息（分钟）</label>
+                  <input class="input sfl-native-input" id="sfl-long-break" name="long_break_minutes" type="number" value="${user.long_break_minutes}" inputmode="numeric">
+                  <span class="sfl-field-message">1–120 分钟</span>
+                </div>
               </div>
               <div class="sfl-form-actions">
-                <fluent-button id="sfl-save-preferences" type="submit" appearance="primary">保存偏好</fluent-button>
+                <button class="micl-button-filled-m" id="sfl-save-preferences" type="submit">保存偏好</button>
                 <span class="sfl-form-status" id="sfl-preferences-status" role="status"></span>
               </div>
             </form>
@@ -438,27 +406,25 @@ function renderPage(container) {
           <section class="sfl-section" id="sfl-appearance" aria-labelledby="sfl-appearance-title">
             ${sectionHead("sfl-appearance", "外观", "主题与动效偏好只保存在当前浏览器，不写入 SQLite。", "03")}
             <div class="sfl-appearance-grid">
-              <fluent-field class="sfl-field">
-                <label slot="label" for="sfl-theme-dropdown">主题</label>
-                <fluent-dropdown slot="input" id="sfl-theme-dropdown" placeholder="选择主题">
-                  <fluent-listbox class="sfl-acrylic-popover">
-                    <fluent-option value="light">浅色</fluent-option>
-                    <fluent-option value="dark">深色</fluent-option>
-                  </fluent-listbox>
-                </fluent-dropdown>
-                <span slot="message" id="sfl-theme-summary">当前跟随系统</span>
-              </fluent-field>
+              <div class="sfl-field">
+                <label for="sfl-theme-dropdown">主题</label>
+                <select class="input sfl-native-select" id="sfl-theme-dropdown">
+                  <option value="light">浅色</option>
+                  <option value="dark">深色</option>
+                </select>
+                <span class="sfl-field-message" id="sfl-theme-summary">当前跟随系统</span>
+              </div>
               <div class="sfl-toggle-row">
                 <div><strong>跟随系统主题</strong><p>自动跟随 Windows 或浏览器的深浅色设置。</p></div>
                 <label class="sfl-inline-label" for="sfl-follow-system">
-                  <fluent-switch id="sfl-follow-system"></fluent-switch>
+                  <input type="checkbox" class="micl-switch" role="switch" id="sfl-follow-system">
                   <span>跟随系统</span>
                 </label>
               </div>
               <div class="sfl-toggle-row">
                 <div><strong>减少动画效果</strong><p>降低页面切换、卡片和控件的动效。</p></div>
                 <label class="sfl-inline-label" for="sfl-reduce-motion">
-                  <fluent-checkbox id="sfl-reduce-motion"></fluent-checkbox>
+                  <input type="checkbox" class="micl-checkbox" id="sfl-reduce-motion">
                   <span>减少动画</span>
                 </label>
               </div>
@@ -473,7 +439,7 @@ function renderPage(container) {
                 ${live ? "真实模型可用" : "演示或未配置"}
               </span>
               <button type="button" class="sfl-help-button" id="sfl-api-help" aria-label="AI 密钥说明">${icon("circle-help")}</button>
-              <fluent-tooltip anchor="sfl-api-help" delay="140">密钥只保存在服务端，浏览器和普通用户都看不到。</fluent-tooltip>
+              <span class="sfl-tooltip" id="sfl-api-tooltip" role="note">密钥只保存在服务端，浏览器和普通用户都看不到。</span>
             </div>
             <div class="sfl-infobar sfl-infobar-${aiState}">
               <span class="sfl-infobar-icon">${icon(live ? "sparkles" : "flask-conical")}</span>
@@ -497,7 +463,7 @@ function renderPage(container) {
                 <p>在项目根目录复制 <code>.env.example</code> 为 <code>.env</code>，填写密钥后重启 Flask。所有密钥只保留在服务端，前端不会收到。</p>
                 <pre>${escapeHTML(ENV_SNIPPET)}</pre>
                 <div class="sfl-inline-actions">
-                  <fluent-button id="sfl-copy-env" appearance="outline" size="small">复制配置模板</fluent-button>
+                  <button class="micl-button-outlined-s" type="button" id="sfl-copy-env">复制配置模板</button>
                   <span class="sfl-muted">修改后需要重启服务；演示模式不会发起外部请求。</span>
                 </div>
               </div>
@@ -515,8 +481,8 @@ function renderPage(container) {
             </div>
             ${Object.keys(counts).length ? `<div class="sfl-demo-counts">${Object.entries(counts).map(([key, count]) => `<div><strong>${count}</strong><span>${escapeHTML(DEMO_LABELS[key] || key)}</span></div>`).join("")}</div>` : ""}
             <div class="sfl-action-row">
-              <fluent-button id="sfl-load-demo" appearance="outline" ${totalDemo ? "disabled" : ""}>载入演示数据</fluent-button>
-              <fluent-button id="sfl-clear-demo" appearance="outline" class="sfl-danger-button" ${totalDemo ? "" : "disabled"}>清除演示数据</fluent-button>
+              <button class="micl-button-outlined-m" type="button" id="sfl-load-demo" ${totalDemo ? "disabled" : ""}>载入演示数据</button>
+              <button class="micl-button-outlined-m sfl-danger-button" type="button" id="sfl-clear-demo" ${totalDemo ? "" : "disabled"}>清除演示数据</button>
               <a class="sfl-action-link sfl-action-link-small" href="/api/export" download>${icon("download")}<span>导出全部数据 JSON</span></a>
             </div>
             <p class="sfl-fineprint">${icon("shield-check")} 导出文件包含任务、成绩、笔记、学习记录等个人数据，请妥善保管。</p>
@@ -530,7 +496,7 @@ function renderPage(container) {
                 <dl>
                   <div><dt>版本</dt><dd>${escapeHTML(version)}</dd></div>
                   <div><dt>数据存储</dt><dd>SQLite 本地文件</dd></div>
-                  <div><dt>前端</dt><dd>原生 JS + Fluent Web Components</dd></div>
+                  <div><dt>前端</dt><dd>原生 JS + MICL Material 3</dd></div>
                   <div><dt>后端</dt><dd>Python Flask REST API</dd></div>
                 </dl>
               </article>
@@ -548,14 +514,14 @@ function renderPage(container) {
       </div>
     </div>
 
-    <fluent-dialog id="sfl-clear-dialog" class="sfl-dialog" aria-labelledby="sfl-clear-title">
-      <fluent-dialog-body>
+    <dialog id="sfl-clear-dialog" class="sfl-dialog micl-dialog" aria-labelledby="sfl-clear-title">
+      <div class="sfl-dialog-body">
         <h2 slot="title" id="sfl-clear-title">清除演示数据</h2>
         <p>确定清除所有标记为演示的记录吗？你手动创建的任务、成绩、笔记等不会被删除。此操作无法撤销。</p>
-        <fluent-button slot="action" id="sfl-clear-cancel" appearance="outline">取消</fluent-button>
-        <fluent-button slot="action" id="sfl-clear-confirm" appearance="primary">清除演示数据</fluent-button>
-      </fluent-dialog-body>
-    </fluent-dialog>
+        <button class="micl-button-outlined-m" type="button" id="sfl-clear-cancel">取消</button>
+        <button class="micl-button-filled-m" type="button" id="sfl-clear-confirm">清除演示数据</button>
+      </div>
+    </dialog>
   `;
 
   refreshIcons(container);
@@ -741,13 +707,13 @@ function bindDataActions(container) {
   });
 
   clearButton?.addEventListener("click", () => {
-    clearDialog?.show();
+    clearDialog?.showModal();
   });
   clearCancel?.addEventListener("click", () => {
-    clearDialog?.hide();
+    clearDialog?.close();
   });
   clearConfirm?.addEventListener("click", async () => {
-    clearDialog?.hide();
+    clearDialog?.close();
     setButtonBusy(clearButton, true, "清除中…");
     try {
       const response = await api.delete("/demo/clear");
@@ -825,7 +791,6 @@ async function hydrateFluentControls(container) {
   const themeDropdown = container.querySelector("#sfl-theme-dropdown");
   const followSwitch = container.querySelector("#sfl-follow-system");
   const motionCheckbox = container.querySelector("#sfl-reduce-motion");
-  const tooltip = container.querySelector("#sfl-api-tooltip") || container.querySelector("fluent-tooltip");
   const helpButton = container.querySelector("#sfl-api-help");
 
   await setDropdownValue(themeDropdown, themeMode);
@@ -873,10 +838,8 @@ async function hydrateFluentControls(container) {
     themeMedia.addEventListener?.("change", systemThemeListener);
   }
 
-  if (tooltip && helpButton) {
-    // Native anchors keep keyboard focus reliable; mirror it to the Fluent tooltip.
-    helpButton.addEventListener("focusin", () => tooltip.showTooltip(0));
-    helpButton.addEventListener("focusout", () => tooltip.hideTooltip(0));
+  if (helpButton) {
+    helpButton.title = "密钥只保存在服务端，浏览器和普通用户都看不到。";
   }
 }
 
@@ -895,9 +858,6 @@ function cleanup() {
   document.body.classList.remove("sfl-reduce-motion");
   const durations = ["--durationFaster", "--durationFast", "--durationNormal", "--durationGentle", "--durationSlow"];
   for (const token of durations) document.documentElement.style.removeProperty(token);
-  if (fluentApi) {
-    fluentApi.applyFluentTheme(fluentApi.webLightTheme);
-  }
   // The global data-theme is intentionally preserved. Settings owns the
   // preference, while the Fluent global shell applies it on every page.
 }

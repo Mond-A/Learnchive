@@ -1,0 +1,390 @@
+/* Learnchive Material 3 Expressive theme
+   Color roles are based on the Learnchive study-blue source colour.
+   MICL supplies the component primitives; this file only maps the brand
+   palette and type scale into the spec-named M3 tokens. */
+
+:root {
+  color-scheme: light;
+
+  /* ── Reference palette ─────────────────────────────────────────────── */
+  --md-ref-typeface-plain: "Noto Sans SC", "Source Han Sans SC", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --md-ref-typeface-brand: "Noto Sans SC", "Source Han Sans SC", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --md-ref-typeface-weight-regular: 400;
+  --md-ref-typeface-weight-medium: 500;
+  --md-ref-typeface-weight-bold: 700;
+
+  /* ── M3 light color roles ───────────────────────────────────────────── */
+  --md-sys-color-primary: #3f51c9;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dfe1ff;
+  --md-sys-color-on-primary-container: #00105b;
+  --md-sys-color-primary-fixed: #dfe1ff;
+  --md-sys-color-primary-fixed-dim: #bcc4ff;
+  --md-sys-color-on-primary-fixed: #00105b;
+  --md-sys-color-on-primary-fixed-variant: #2538a7;
+
+  --md-sys-color-secondary: #00696b;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #9cf1f3;
+  --md-sys-color-on-secondary-container: #002021;
+  --md-sys-color-secondary-fixed: #9cf1f3;
+  --md-sys-color-secondary-fixed-dim: #80d4d6;
+  --md-sys-color-on-secondary-fixed: #002021;
+  --md-sys-color-on-secondary-fixed-variant: #004f50;
+
+  --md-sys-color-tertiary: #8b5000;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffdcc1;
+  --md-sys-color-on-tertiary-container: #2d1600;
+  --md-sys-color-tertiary-fixed: #ffdcc1;
+  --md-sys-color-tertiary-fixed-dim: #ffb874;
+  --md-sys-color-on-tertiary-fixed: #2d1600;
+  --md-sys-color-on-tertiary-fixed-variant: #6a3b00;
+
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
+
+  --md-sys-color-surface: #fbf8ff;
+  --md-sys-color-on-surface: #1a1b21;
+  --md-sys-color-surface-variant: #e2e1ec;
+  --md-sys-color-on-surface-variant: #45464f;
+  --md-sys-color-surface-dim: #dbd9e1;
+  --md-sys-color-surface-bright: #fbf8ff;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f5f2fa;
+  --md-sys-color-surface-container: #efedf5;
+  --md-sys-color-surface-container-high: #e9e7ef;
+  --md-sys-color-surface-container-highest: #e3e1e9;
+  --md-sys-color-surface-tint: #3f51c9;
+
+  --md-sys-color-outline: #767680;
+  --md-sys-color-outline-variant: #c6c5d0;
+  --md-sys-color-inverse-surface: #2f3038;
+  --md-sys-color-inverse-on-surface: #f2eff7;
+  --md-sys-color-inverse-primary: #bcc4ff;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+
+  /* Learnchive extended semantic roles. */
+  --md-sys-color-success: #006b57;
+  --md-sys-color-on-success: #ffffff;
+  --md-sys-color-success-container: #b4f1d8;
+  --md-sys-color-on-success-container: #002117;
+  --md-sys-color-warning: #7a5900;
+  --md-sys-color-on-warning: #ffffff;
+  --md-sys-color-warning-container: #ffe08b;
+  --md-sys-color-on-warning-container: #251a00;
+  --md-sys-color-ai: #6a3dd0;
+  --md-sys-color-on-ai: #ffffff;
+  --md-sys-color-ai-container: #eaddff;
+  --md-sys-color-on-ai-container: #21005d;
+
+  /* ── M3 typography ──────────────────────────────────────────────────── */
+  --md-sys-typescale-display-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-large-size: 3.5rem;
+  --md-sys-typescale-display-large-line-height: 4rem;
+  --md-sys-typescale-display-large-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-display-large-tracking: -0.02em;
+  --md-sys-typescale-display-medium-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-medium-size: 2.8125rem;
+  --md-sys-typescale-display-medium-line-height: 3.25rem;
+  --md-sys-typescale-display-medium-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-display-medium-tracking: -0.02em;
+  --md-sys-typescale-display-small-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-display-small-size: 2.25rem;
+  --md-sys-typescale-display-small-line-height: 2.75rem;
+  --md-sys-typescale-display-small-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-display-small-tracking: -0.02em;
+  --md-sys-typescale-headline-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-large-size: 2rem;
+  --md-sys-typescale-headline-large-line-height: 2.5rem;
+  --md-sys-typescale-headline-large-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-headline-large-tracking: -0.01em;
+  --md-sys-typescale-headline-medium-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-medium-size: 1.75rem;
+  --md-sys-typescale-headline-medium-line-height: 2.25rem;
+  --md-sys-typescale-headline-medium-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-headline-medium-tracking: -0.01em;
+  --md-sys-typescale-headline-small-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-headline-small-size: 1.5rem;
+  --md-sys-typescale-headline-small-line-height: 2rem;
+  --md-sys-typescale-headline-small-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-headline-small-tracking: 0;
+  --md-sys-typescale-title-large-font: var(--md-ref-typeface-brand);
+  --md-sys-typescale-title-large-size: 1.375rem;
+  --md-sys-typescale-title-large-line-height: 1.75rem;
+  --md-sys-typescale-title-large-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-title-large-tracking: 0;
+  --md-sys-typescale-title-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-medium-size: 1rem;
+  --md-sys-typescale-title-medium-line-height: 1.5rem;
+  --md-sys-typescale-title-medium-weight: var(--md-ref-typeface-weight-bold);
+  --md-sys-typescale-title-medium-tracking: 0.01em;
+  --md-sys-typescale-title-small-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-small-size: 0.875rem;
+  --md-sys-typescale-title-small-line-height: 1.25rem;
+  --md-sys-typescale-title-small-weight: var(--md-ref-typeface-weight-medium);
+  --md-sys-typescale-title-small-tracking: 0.01em;
+  --md-sys-typescale-body-large-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-large-size: 1rem;
+  --md-sys-typescale-body-large-line-height: 1.5rem;
+  --md-sys-typescale-body-large-weight: var(--md-ref-typeface-weight-regular);
+  --md-sys-typescale-body-large-tracking: 0.01em;
+  --md-sys-typescale-body-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-medium-size: 0.875rem;
+  --md-sys-typescale-body-medium-line-height: 1.25rem;
+  --md-sys-typescale-body-medium-weight: var(--md-ref-typeface-weight-regular);
+  --md-sys-typescale-body-medium-tracking: 0.015em;
+  --md-sys-typescale-body-small-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-small-size: 0.75rem;
+  --md-sys-typescale-body-small-line-height: 1rem;
+  --md-sys-typescale-body-small-weight: var(--md-ref-typeface-weight-regular);
+  --md-sys-typescale-body-small-tracking: 0.025em;
+  --md-sys-typescale-label-large-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-large-size: 0.875rem;
+  --md-sys-typescale-label-large-line-height: 1.25rem;
+  --md-sys-typescale-label-large-weight: var(--md-ref-typeface-weight-medium);
+  --md-sys-typescale-label-large-tracking: 0.01em;
+  --md-sys-typescale-label-medium-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-medium-size: 0.75rem;
+  --md-sys-typescale-label-medium-line-height: 1rem;
+  --md-sys-typescale-label-medium-weight: var(--md-ref-typeface-weight-medium);
+  --md-sys-typescale-label-medium-tracking: 0.03em;
+  --md-sys-typescale-label-small-font: var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-small-size: 0.6875rem;
+  --md-sys-typescale-label-small-line-height: 1rem;
+  --md-sys-typescale-label-small-weight: var(--md-ref-typeface-weight-medium);
+  --md-sys-typescale-label-small-tracking: 0.03em;
+
+  /* ── Shape, elevation, state ────────────────────────────────────────── */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 999px;
+  --md-sys-state-hover-state-layer-opacity: 8%;
+  --md-sys-state-focus-state-layer-opacity: 10%;
+  --md-sys-state-pressed-state-layer-opacity: 10%;
+  --md-sys-state-disabled-state-layer-opacity: 38%;
+  --md-sys-state-focus-indicator-thickness: 3px;
+  --md-sys-state-target-size: 48px;
+
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 1px 2px rgba(27, 31, 59, 0.16),
+    0 1px 3px 1px rgba(27, 31, 59, 0.08);
+  --md-sys-elevation-level2: 0 1px 2px rgba(27, 31, 59, 0.16),
+    0 2px 6px 2px rgba(27, 31, 59, 0.08);
+  --md-sys-elevation-level3: 0 4px 8px 3px rgba(27, 31, 59, 0.1),
+    0 1px 3px rgba(27, 31, 59, 0.14);
+  --md-sys-elevation-level4: 0 6px 10px 4px rgba(27, 31, 59, 0.1),
+    0 2px 3px rgba(27, 31, 59, 0.14);
+  --md-sys-elevation-level5: 0 8px 12px 6px rgba(27, 31, 59, 0.1),
+    0 4px 4px rgba(27, 31, 59, 0.14);
+
+  /* ── Compatibility aliases for existing Learnchive page CSS ─────────── */
+  --bg: var(--md-sys-color-surface);
+  --bg-strong: var(--md-sys-color-surface-container);
+  --surface: var(--md-sys-color-surface-container-lowest);
+  --surface-muted: var(--md-sys-color-surface-container-low);
+  --surface-elevated: var(--md-sys-color-surface-container-lowest);
+  --ink: var(--md-sys-color-on-surface);
+  --ink-soft: var(--md-sys-color-on-surface-variant);
+  --muted: var(--md-sys-color-on-surface-variant);
+  --muted-light: var(--md-sys-color-outline);
+  --line: var(--md-sys-color-outline-variant);
+  --line-soft: var(--md-sys-color-surface-variant);
+  --line-strong: var(--md-sys-color-outline);
+  --primary: var(--md-sys-color-primary);
+  --primary-hover: #3446b4;
+  --primary-soft: var(--md-sys-color-primary-container);
+  --primary-ink: var(--md-sys-color-on-primary-container);
+  --primary-border: var(--md-sys-color-outline-variant);
+  --primary-wash: var(--md-sys-color-surface-container-low);
+  --teal: var(--md-sys-color-secondary);
+  --teal-soft: var(--md-sys-color-secondary-container);
+  --teal-ink: var(--md-sys-color-on-secondary-container);
+  --violet: var(--md-sys-color-ai);
+  --violet-soft: var(--md-sys-color-ai-container);
+  --violet-ink: var(--md-sys-color-on-ai-container);
+  --amber: var(--md-sys-color-tertiary);
+  --amber-soft: var(--md-sys-color-tertiary-container);
+  --amber-border: #e8c39e;
+  --amber-ink: var(--md-sys-color-on-tertiary-container);
+  --danger: var(--md-sys-color-error);
+  --danger-soft: var(--md-sys-color-error-container);
+  --danger-border: #ffb4ab;
+  --danger-ink: var(--md-sys-color-on-error-container);
+  --success: var(--md-sys-color-success);
+  --success-soft: var(--md-sys-color-success-container);
+  --success-border: #9edcc2;
+  --success-ink: var(--md-sys-color-on-success-container);
+  --sidebar: var(--md-sys-color-surface-container-low);
+  --sidebar-soft: var(--md-sys-color-surface-container);
+  --sidebar-line: var(--md-sys-color-outline-variant);
+  --sidebar-text: var(--md-sys-color-on-surface-variant);
+  --sidebar-muted: var(--md-sys-color-outline);
+  --radius-sm: var(--md-sys-shape-corner-small);
+  --radius-md: var(--md-sys-shape-corner-medium);
+  --radius-lg: var(--md-sys-shape-corner-large);
+  --radius-xl: var(--md-sys-shape-corner-extra-large);
+  --radius-card: var(--md-sys-shape-corner-extra-large);
+  --radius-control: var(--md-sys-shape-corner-medium);
+  --font-sans: var(--md-ref-typeface-plain);
+  --font-display: var(--md-ref-typeface-brand);
+  --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --shadow-xs: var(--md-sys-elevation-level0);
+  --shadow-sm: var(--md-sys-elevation-level1);
+  --shadow-md: var(--md-sys-elevation-level2);
+  --shadow-lg: var(--md-sys-elevation-level3);
+  --transition: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Legacy login variable bridge. */
+  --sf-color-text: var(--md-sys-color-on-surface);
+  --sf-color-text-2: var(--md-sys-color-on-surface-variant);
+  --sf-color-text-3: var(--md-sys-color-outline);
+  --sf-color-text-on-accent: var(--md-sys-color-on-primary);
+  --sf-color-surface: var(--md-sys-color-surface-container-lowest);
+  --sf-color-surface-2: var(--md-sys-color-surface-container-low);
+  --sf-color-border: var(--md-sys-color-outline-variant);
+  --sf-color-border-2: var(--md-sys-color-outline-variant);
+  --sf-color-accent: var(--md-sys-color-primary);
+  --sf-color-accent-hover: var(--primary-hover);
+  --sf-color-accent-text: var(--md-sys-color-on-primary-container);
+  --sf-color-accent-soft: var(--md-sys-color-primary-container);
+  --sf-color-focus: var(--md-sys-color-primary);
+  --sf-shadow-2: var(--md-sys-elevation-level1);
+  --sf-shadow-16: var(--md-sys-elevation-level2);
+  --sf-font-family-display: var(--md-ref-typeface-brand);
+  --sf-color-success: var(--md-sys-color-success);
+  --sf-color-danger: var(--md-sys-color-error);
+  --sf-color-warning: var(--md-sys-color-tertiary);
+  --sf-color-danger-soft: var(--md-sys-color-error-container);
+  --sf-color-success-soft: var(--md-sys-color-success-container);
+  --sf-color-warning-soft: var(--md-sys-color-tertiary-container);
+  --sf-mica-base: var(--md-sys-color-surface);
+  --sf-mica-gradient: none;
+  --sf-font-family-base: var(--md-ref-typeface-plain);
+  --sf-radius-medium: var(--md-sys-shape-corner-medium);
+  --sf-radius-large: var(--md-sys-shape-corner-large);
+  --sf-radius-window: var(--md-sys-shape-corner-extra-large);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --md-sys-color-primary: #bbc3ff;
+  --md-sys-color-on-primary: #00218a;
+  --md-sys-color-primary-container: #2a3eae;
+  --md-sys-color-on-primary-container: #dee0ff;
+  --md-sys-color-primary-fixed: #dee0ff;
+  --md-sys-color-primary-fixed-dim: #bbc3ff;
+  --md-sys-color-on-primary-fixed: #00105b;
+  --md-sys-color-on-primary-fixed-variant: #2538a7;
+
+  --md-sys-color-secondary: #80d4d6;
+  --md-sys-color-on-secondary: #003739;
+  --md-sys-color-secondary-container: #005052;
+  --md-sys-color-on-secondary-container: #9cf1f3;
+  --md-sys-color-secondary-fixed: #9cf1f3;
+  --md-sys-color-secondary-fixed-dim: #80d4d6;
+  --md-sys-color-on-secondary-fixed: #002021;
+  --md-sys-color-on-secondary-fixed-variant: #004f50;
+
+  --md-sys-color-tertiary: #ffb874;
+  --md-sys-color-on-tertiary: #4a2800;
+  --md-sys-color-tertiary-container: #6b3b00;
+  --md-sys-color-on-tertiary-container: #ffdcc1;
+  --md-sys-color-tertiary-fixed: #ffdcc1;
+  --md-sys-color-tertiary-fixed-dim: #ffb874;
+  --md-sys-color-on-tertiary-fixed: #2d1600;
+  --md-sys-color-on-tertiary-fixed-variant: #6a3b00;
+
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+
+  --md-sys-color-surface: #121318;
+  --md-sys-color-on-surface: #e4e1e9;
+  --md-sys-color-surface-variant: #45464f;
+  --md-sys-color-on-surface-variant: #c6c5d0;
+  --md-sys-color-surface-dim: #0d0e13;
+  --md-sys-color-surface-bright: #38393f;
+  --md-sys-color-surface-container-lowest: #0d0e13;
+  --md-sys-color-surface-container-low: #1a1b21;
+  --md-sys-color-surface-container: #1e1f25;
+  --md-sys-color-surface-container-high: #292a30;
+  --md-sys-color-surface-container-highest: #34343b;
+  --md-sys-color-surface-tint: #bbc3ff;
+
+  --md-sys-color-outline: #8f9099;
+  --md-sys-color-outline-variant: #45464f;
+  --md-sys-color-inverse-surface: #e4e1e9;
+  --md-sys-color-inverse-on-surface: #2f3038;
+  --md-sys-color-inverse-primary: #3f51c9;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+
+  --md-sys-color-success: #7bd8b0;
+  --md-sys-color-on-success: #00382b;
+  --md-sys-color-success-container: #00513f;
+  --md-sys-color-on-success-container: #b4f1d8;
+  --md-sys-color-warning: #f4c267;
+  --md-sys-color-on-warning: #3a2a00;
+  --md-sys-color-warning-container: #5a4200;
+  --md-sys-color-on-warning-container: #ffe08b;
+  --md-sys-color-ai: #cfbcff;
+  --md-sys-color-on-ai: #21005d;
+  --md-sys-color-ai-container: #4f378b;
+  --md-sys-color-on-ai-container: #eaddff;
+
+  --primary-hover: #d0d6ff;
+  --primary-border: var(--md-sys-color-outline-variant);
+  --amber-border: #8f6a42;
+  --danger-border: #93000a;
+  --success-border: #2d6f55;
+  --shadow-xs: none;
+  --shadow-sm: var(--md-sys-elevation-level1);
+  --shadow-md: var(--md-sys-elevation-level2);
+  --shadow-lg: var(--md-sys-elevation-level3);
+  --sf-mica-base: var(--md-sys-color-surface);
+  --sf-mica-gradient: none;
+}
+
+body {
+  margin: 0;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body,
+body * {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::selection {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

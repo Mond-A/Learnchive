@@ -14,7 +14,7 @@ function applyTheme(mode) {
   if (dark) document.documentElement.dataset.theme = "dark";
   else document.documentElement.removeAttribute("data-theme");
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = dark ? "#202020" : "#f3f2f1";
+  if (meta) meta.content = dark ? "#121318" : "#fbf8ff";
 }
 
 function resolveSavedTheme() {

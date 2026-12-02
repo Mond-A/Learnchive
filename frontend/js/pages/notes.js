@@ -346,18 +346,9 @@ function initEditor() {
 }
 
 function destroyEditor() {
-  try {
-    if (editor && typeof editor.destroy === "function") {
-      const root =
-        typeof editor.getRootElement === "function" ? editor.getRootElement() : null;
-      // Toast UI can throw when destroying a hidden preview pane after the
-      // user switches to the app's preview tab. Dropping the reference is
-      // enough here; the page DOM and editor listeners are removed with it.
-      if (state.activeTab === "edit" && (!root || root.isConnected)) editor.destroy();
-    }
-  } catch {
-    // editor already detached
-  }
+  // Toast UI intermittently throws from its own removeChild logic when the
+  // route host has already been detached. Dropping the reference is enough:
+  // the editor DOM, listeners and page scope are released with the route.
   editor = null;
   fallbackTextarea = null;
   if (beforeUnloadHandler) {

@@ -1,4 +1,4 @@
-/** Application shell: desktop sidebar, mobile drawer and shared chrome. */
+/** Application shell: Material 3 navigation rail, app bar and bottom bar. */
 
 import { icon, refreshIcons } from "./icons.js";
 import { initials } from "../ui.js";
@@ -77,80 +77,91 @@ const SETTINGS_ITEM = {
   description: "个人资料、学习偏好和 AI 模型",
 };
 
-function navItem(item) {
-  return `<a class="nav-item" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">
-    <span class="nav-icon">${icon(item.icon)}</span>
-    <span>${item.label}</span>
+const ROUTE_LABELS = Object.fromEntries(
+  [...NAV_GROUPS.flatMap((group) => group.items), SETTINGS_ITEM].map((item) => [
+    item.route,
+    item.label,
+  ])
+);
+const PRIMARY_ROUTES = ["dashboard", "planner", "analytics", "ai-toolbox"];
+const MORE_ROUTES = ["notes", "focus", "flashcards", "errors", "reports", "settings"];
+
+function railItem(item, extraClass = "") {
+  return `<a class="micl-navigationrail__item ${extraClass}" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">
+    <span class="micl-navigationrail__icon">${icon(item.icon)}</span>
+    <span class="micl-navigationrail__text">${item.label}</span>
   </a>`;
 }
 
-function navGroup(group) {
-  return `<div class="nav-group">
-    <p class="nav-group-label">${group.label}</p>
-    ${group.items.map(navItem).join("")}
-  </div>`;
+function bottomItem(item) {
+  return `<a class="micl-navigationbar__item" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">
+    <span class="micl-navigationbar__icon">${icon(item.icon)}</span>
+    <span class="micl-navigationbar__text">${item.label}</span>
+  </a>`;
+}
+
+function moreItem(item) {
+  return `<a class="learnchive-sheet-link" href="#/${item.route}" data-route="${item.route}">
+    <span class="learnchive-sheet-link__icon">${icon(item.icon)}</span>
+    <span><strong>${item.label}</strong><small>${item.description || ""}</small></span>
+  </a>`;
+}
+
+function allItems() {
+  return [...NAV_GROUPS.flatMap((group) => group.items), SETTINGS_ITEM];
+}
+
+function moreItems() {
+  return allItems().filter((item) => MORE_ROUTES.includes(item.route));
 }
 
 export function mountLayout(root) {
   const guest = Boolean(window.__STUDYFLOW_GUEST__);
   const switched = Boolean(window.__STUDYFLOW_GUEST_SWITCHED__);
+  const primaryItems = allItems().filter((item) => PRIMARY_ROUTES.includes(item.route));
+
   root.innerHTML = `
     <a class="skip-link" href="#page-content">跳到主要内容</a>
     <div class="app-shell">
-      <aside class="sidebar" id="app-sidebar" aria-label="主导航">
-        <div class="sidebar-brand">
-          <a href="#/dashboard" class="brand-link" aria-label="Learnchive 首页">
-            <span class="brand-mark">${icon("book-open-check")}</span>
-            <span class="brand-copy">
-              <strong>Learnchive</strong>
-              <span>AI 学习工作台</span>
-            </span>
-          </a>
-          <button type="button" class="icon-button sidebar-close-mobile" id="sidebar-close" aria-label="关闭导航">${icon("x")}</button>
-        </div>
-
-        <div class="sidebar-ai js-sidebar-ai" data-state="loading" role="status" title="AI 服务状态">
-          <span class="ai-status-dot"></span>
-          <span class="js-ai-label">正在检查 AI 状态…</span>
-          <span class="js-ai-detail"></span>
-        </div>
-
-        <nav class="sidebar-nav">
-          ${NAV_GROUPS.map(navGroup).join("")}
-        </nav>
-
-        <div class="sidebar-bottom">
-          <a class="nav-item nav-settings" href="#/settings" data-route="settings" title="${SETTINGS_ITEM.description}">
-            <span class="nav-icon">${icon("settings")}</span><span>设置</span>
-          </a>
-          <a class="sidebar-user" href="#/settings" data-route="settings" aria-label="打开个人设置">
-            <span class="avatar js-user-avatar">${guest ? "访" : "同学"}</span>
-            <span class="sidebar-user-copy">
-              <strong class="js-user-name">${guest ? "访客同学" : "同学"}</strong>
-              <span class="js-user-subtitle">${guest ? "访客模式 · 仅当前设备" : "本地学习空间"}</span>
-            </span>
-            ${icon("chevron-right", "sidebar-user-arrow")}
-          </a>
-          <button class="nav-item sidebar-logout" id="logout-button" type="button">
-            <span class="nav-icon">${icon("log-out")}</span>
-            <span>${guest ? "退出访客模式" : "退出登录"}</span>
+      <nav class="micl-navigationrail learnchive-rail" id="app-rail" aria-label="主导航">
+        <a href="#/dashboard" class="learnchive-rail-brand" aria-label="Learnchive 首页">
+          <span class="brand-mark">${icon("book-open-check")}</span>
+          <span class="learnchive-rail-brandtext">Learnchive</span>
+        </a>
+        <div class="micl-navigationrail__content">
+          ${primaryItems.map((item) => railItem(item)).join("")}
+          ${moreItems()
+            .filter((item) => item.route !== "settings")
+            .map((item) => railItem(item, "learnchive-drawer-extra"))
+            .join("")}
+          <button type="button" class="micl-navigationrail__item learnchive-nav-more" id="rail-more" popovertarget="more-sheet" aria-haspopup="dialog">
+            <span class="micl-navigationrail__icon">${icon("layout-grid")}</span>
+            <span class="micl-navigationrail__text">更多</span>
           </button>
-          <p class="sidebar-version"><span class="js-app-version">Learnchive</span> · 本地版</p>
         </div>
-      </aside>
-
-      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+        <div class="learnchive-rail-footer">
+          <a class="learnchive-rail-user" href="#/settings" aria-label="打开个人设置">
+            <span class="avatar js-user-avatar">${guest ? "访" : "同学"}</span>
+          </a>
+          <a class="learnchive-rail-settings" href="#/settings" data-route="settings" title="${SETTINGS_ITEM.description}">
+            ${icon("settings")}
+          </a>
+        </div>
+      </nav>
 
       <div class="app-main">
-        <header class="mobile-header">
-          <button type="button" class="icon-button" id="sidebar-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="app-sidebar">
-            ${icon("menu")}
-          </button>
-          <a href="#/dashboard" class="mobile-brand">
-            <span class="brand-mark brand-mark-sm">${icon("book-open-check")}</span>
-            <strong>Learnchive</strong>
-          </a>
-          <span class="mobile-ai js-mobile-ai" data-state="loading">${icon("bot")}<span>检查中</span></span>
+        <header class="micl-appbar learnchive-appbar">
+          <div class="micl-appbar__headline">
+            <h1>Learnchive</h1>
+            <p class="micl-appbar__subtitle"><span id="appbar-route">学习概览</span><span class="learnchive-appbar-sep">·</span><span class="learnchive-appbar-note">专注每一个学习瞬间</span></p>
+          </div>
+          <div class="micl-appbar__trailing learnchive-appbar-actions">
+            <span class="learnchive-ai-chip js-appbar-ai" data-state="loading" role="status" title="AI 服务状态">
+              <span class="ai-status-dot"></span>
+              <span class="js-ai-label">检查中</span>
+            </span>
+            <a href="#/settings" class="learnchive-avatar js-user-avatar" aria-label="打开个人设置">${guest ? "访" : "同学"}</a>
+          </div>
         </header>
 
         ${guest ? `<div class="guest-banner" role="status">
@@ -167,6 +178,38 @@ export function mountLayout(root) {
           <span class="footer-note">本地数据存储 · AI 结果需人工核对</span>
         </footer>
       </div>
+
+      <nav class="micl-navigationbar micl-navigationbar--tall learnchive-bottomnav" aria-label="移动端主导航">
+        <div class="micl-navigationbar__content" role="menu">
+          ${primaryItems.map(bottomItem).join("")}
+          <button type="button" class="micl-navigationbar__item learnchive-nav-more" id="bottom-more" popovertarget="more-sheet" aria-haspopup="dialog" role="menuitem">
+            <span class="micl-navigationbar__icon">${icon("layout-grid")}</span>
+            <span class="micl-navigationbar__text">更多</span>
+          </button>
+        </div>
+      </nav>
+
+      <dialog id="more-sheet" class="micl-bottomsheet learnchive-more-sheet" popover aria-label="更多学习功能">
+        <div class="micl-bottomsheet__content">
+          <div class="learnchive-sheet-handle" aria-hidden="true"></div>
+          <div class="learnchive-sheet-head">
+            <div>
+              <p class="learnchive-sheet-kicker">全部功能</p>
+              <h2>继续你的学习</h2>
+            </div>
+            <button type="button" class="icon-button learnchive-sheet-close" popovertarget="more-sheet" popovertargetaction="hide" aria-label="关闭更多功能">${icon("x")}</button>
+          </div>
+          <div class="learnchive-sheet-grid">
+            ${moreItems().map(moreItem).join("")}
+          </div>
+          <div class="learnchive-sheet-account">
+            <span class="avatar js-user-avatar">${guest ? "访" : "同学"}</span>
+            <div><strong class="js-user-name">${guest ? "访客同学" : "同学"}</strong><span class="js-user-subtitle">${guest ? "访客模式 · 仅当前设备" : "本地学习空间"}</span></div>
+            <button class="micl-button-text-s learnchive-logout" id="logout-button" type="button">${guest ? "退出访客模式" : "退出登录"}</button>
+          </div>
+          <p class="learnchive-sheet-version"><span class="js-app-version">Learnchive</span> · Material 3 Expressive</p>
+        </div>
+      </dialog>
     </div>
   `;
   bindShell(root);
@@ -175,11 +218,8 @@ export function mountLayout(root) {
 }
 
 function bindShell(root) {
-  const sidebar = root.querySelector("#app-sidebar");
-  const backdrop = root.querySelector("#sidebar-backdrop");
-  const toggle = root.querySelector("#sidebar-toggle");
-  const closeButton = root.querySelector("#sidebar-close");
   const logoutButton = root.querySelector("#logout-button");
+  const moreSheet = root.querySelector("#more-sheet");
 
   root.querySelector("[data-guest-clear]")?.addEventListener("click", async () => {
     if (!window.confirm("清除当前设备上的全部访客数据？此操作不可撤销，正式账户数据不会受影响。")) return;
@@ -213,52 +253,29 @@ function bindShell(root) {
     }
   });
 
-  const syncSidebarAccessibility = (open) => {
-    const mobileNavigation = window.matchMedia("(max-width: 1180px)").matches;
-    if (mobileNavigation) {
-      sidebar.setAttribute("aria-hidden", String(!open));
-      sidebar.inert = !open;
-    } else {
-      sidebar.removeAttribute("aria-hidden");
-      sidebar.inert = false;
-    }
-    backdrop.setAttribute("aria-hidden", String(!open));
-  };
-
-  const setOpen = (open) => {
-    document.body.classList.toggle("sidebar-open", open);
-    sidebar.classList.toggle("is-open", open);
-    backdrop.classList.toggle("is-open", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    syncSidebarAccessibility(open);
-  };
-
-  toggle.addEventListener("click", () => setOpen(true));
-  closeButton.addEventListener("click", () => setOpen(false));
-  backdrop.addEventListener("click", () => setOpen(false));
-  root.querySelectorAll(".sidebar a").forEach((link) => {
-    link.addEventListener("click", () => setOpen(false));
+  moreSheet?.querySelectorAll("a[data-route]").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (moreSheet.matches(":popover-open")) moreSheet.hidePopover();
+    });
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.body.classList.contains("sidebar-open")) {
-      setOpen(false);
-    }
-  });
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 1180) setOpen(false);
-    else syncSidebarAccessibility(document.body.classList.contains("sidebar-open"));
-  });
-  syncSidebarAccessibility(false);
 }
 
 export function setActiveNav(routeName) {
-  document.querySelectorAll(".nav-item[data-route]").forEach((item) => {
-    const active = item.dataset.route === routeName;
+  const route = routeName || "";
+  document.querySelectorAll("[data-route]").forEach((item) => {
+    const active = item.dataset.route === route;
     item.classList.toggle("is-active", active);
     if (active) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-  document.body.dataset.route = routeName || "";
+
+  const routeLabel = ROUTE_LABELS[route] || "学习概览";
+  const topbarRoute = document.querySelector("#appbar-route");
+  if (topbarRoute) topbarRoute.textContent = routeLabel;
+
+  document.body.dataset.route = route;
+  const moreSheet = document.querySelector("#more-sheet");
+  if (moreSheet?.matches(":popover-open")) moreSheet.hidePopover();
 }
 
 export function applyMeta(meta) {
@@ -270,15 +287,17 @@ export function applyMeta(meta) {
   });
   document.querySelectorAll(".js-user-avatar").forEach((node) => {
     node.textContent = initials(name);
-    if (user.avatar_color) node.style.background = user.avatar_color;
+    if (user.avatar_color) {
+      node.style.backgroundColor = user.avatar_color;
+      node.style.color = "#fff";
+    }
   });
-  const subtitle = document.querySelector(".js-user-subtitle");
-  if (subtitle) {
-    subtitle.textContent = window.__STUDYFLOW_GUEST__
+  document.querySelectorAll(".js-user-subtitle").forEach((node) => {
+    node.textContent = window.__STUDYFLOW_GUEST__
       ? "访客模式 · 仅当前设备"
       : (meta.account?.email || "本地学习空间");
-    if (!window.__STUDYFLOW_GUEST__ && meta.account?.email) subtitle.title = meta.account.email;
-  }
+    if (!window.__STUDYFLOW_GUEST__ && meta.account?.email) node.title = meta.account.email;
+  });
   const version = document.querySelector(".js-app-version");
   if (version && meta.app) version.textContent = `${meta.app.name} ${meta.app.version.split("-")[0]}`;
 
@@ -296,7 +315,7 @@ export function applyMeta(meta) {
     detail = "配置密钥后启用";
   } else if (modes.includes("demo") || modes.includes("unavailable")) {
     state = "demo";
-    label = "AI 演示模式";
+    label = "AI 演示";
     detail = "结果仅供体验";
   } else {
     const providerName = (provider) =>
@@ -309,20 +328,12 @@ export function applyMeta(meta) {
       .map(providerName)
       .join(" · ");
   }
-  const sidebar = document.querySelector(".js-sidebar-ai");
-  if (sidebar) {
-    sidebar.dataset.state = state;
-    sidebar.title = `文本：${ai.text?.configured ? ai.text.provider : "未配置"} · 视觉：${
-      ai.vision?.configured ? ai.vision.provider : "未配置"
-    }`;
-    sidebar.querySelector(".js-ai-label").textContent = label;
-    sidebar.querySelector(".js-ai-detail").textContent = detail;
-  }
-  const mobile = document.querySelector(".js-mobile-ai");
-  if (mobile) {
-    mobile.dataset.state = state;
-    mobile.querySelector("span").textContent =
-      state === "live" ? "AI 在线" : state === "demo" ? "演示" : "未配置";
-    mobile.title = label;
+
+  const chip = document.querySelector(".js-appbar-ai");
+  if (chip) {
+    chip.dataset.state = state;
+    chip.title = `${label} · ${detail}`;
+    const labelNode = chip.querySelector(".js-ai-label");
+    if (labelNode) labelNode.textContent = label;
   }
 }

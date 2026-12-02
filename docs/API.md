@@ -1,6 +1,6 @@
 # Learnchive REST API
 
-版本：`2.2.0`
+版本：`2.3.0`
 
 API 前缀：`/api`  
 默认服务地址：`http://127.0.0.1:5000`
@@ -279,7 +279,7 @@ AI 接口额外在顶层返回 `ai`：
 需要登录的健康检查。
 
 ```json
-{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.2.0","server_time":"..."}}
+{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.3.0","server_time":"..."}}
 ```
 
 ### `GET /api/health/db`

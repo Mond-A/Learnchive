@@ -3,6 +3,7 @@
 import { applyMeta, mountLayout } from "./components/layout.js";
 import { refreshIcons } from "./components/icons.js";
 import { showToast } from "./components/toast.js";
+import { initMiclAdapter } from "./components/micl-adapter.js";
 import { initRouter } from "./router.js";
 import { initGlobalTheme } from "./theme.js";
 import { loadMeta } from "./services/store.js";
@@ -35,6 +36,7 @@ const pageRoutes = {
 initGlobalTheme();
 const root = document.getElementById("app");
 const content = mountLayout(root);
+initMiclAdapter();
 refreshIcons(document);
 
 window.addEventListener("studyflow:meta", (event) => applyMeta(event.detail));

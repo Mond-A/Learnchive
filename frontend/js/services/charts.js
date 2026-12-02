@@ -4,16 +4,16 @@ const CHART_FONT =
   '"Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
 
 export const CHART_COLORS = [
-  "#3b82f6",
-  "#0d9488",
-  "#d97706",
-  "#8b5cf6",
-  "#e11d48",
-  "#0891b2",
-  "#65a30d",
-  "#ea580c",
-  "#6366f1",
-  "#64748b",
+  "#3f51c9",
+  "#00696b",
+  "#8b5000",
+  "#6a3dd0",
+  "#ba1a1a",
+  "#00677a",
+  "#4f6d00",
+  "#a13b00",
+  "#5b5fc7",
+  "#6d6d78",
 ];
 
 function cssColor(name, fallback) {

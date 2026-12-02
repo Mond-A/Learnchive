@@ -1,0 +1,7 @@
+﻿MICL (Material-Inspired Component Library)
+Version: v9.1.2
+Upstream: https://github.com/henkpb/micl
+Commit: 743824131ab588062ea28ae151bb98c9be2577fe
+License: MIT
+Files used: dist/micl.css, dist/micl.js, LICENSE
+Vendored: 2026-12-01

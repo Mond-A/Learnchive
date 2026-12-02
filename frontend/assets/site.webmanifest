@@ -3,8 +3,8 @@
   "short_name": "Learnchive",
   "start_url": "/#/dashboard",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#0b1220",
+  "background_color": "#fbf8ff",
+  "theme_color": "#3f51c9",
   "icons": [
     {
       "src": "/assets/logo.svg",

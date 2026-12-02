@@ -1,10 +1,18 @@
 # Learnchive
 
-> 当前发布版本：`2.2.0`
+> 当前发布版本：`2.3.0`
 >
-> AI 智能学习管理平台 · Learnchive v2.2.0
+> AI 智能学习管理平台 · Learnchive v2.3.0
 
 Learnchive 是一个面向中学生的全栈学习工作台：把作业规划、成绩分析、英语 AI 工具、笔记数字化、专注计时、闪卡复习和每日报告放进同一个轻量应用。
+
+### v2.3.0 重点
+
+- 全站迁移到 Material Design 3 Expressive，使用本地 MICL v9.1.2 组件和完整 M3 Design Tokens。
+- 桌面、平板、移动端分别使用 Navigation Drawer、Navigation Rail、Navigation Bar 与 Bottom Sheet。
+- 移除 Microsoft Fluent UI / Mica 运行时视觉层；设置页改用原生语义表单与 MICL 控件。
+- 支持浅色、深色、跟随系统主题，登录页、应用、图表和浏览器 theme-color 同步。
+- 保持 Flask + 原生 HTML/CSS/JS，不修改 API、数据库、认证或核心业务逻辑。
 
 ### v2.2.0 重点
 
@@ -73,7 +81,7 @@ Learnchive 是一个面向中学生的全栈学习工作台：把作业规划、
 - ✅ SQLite 持久化、演示数据可载入/清除、JSON 导出
 - ✅ 后端 pytest 测试、GitHub Actions CI、浏览器自动化联调（桌面 + 390px 移动端）
 - ✅ 已使用本地 `.env` 真实凭据完成 Qwen 视觉（含图片）与 DeepSeek 文本连通性测试；Key 不写入代码、日志或版本库
-- 🎨 十个生产页面已完成 Fluent 设计系统迁移；Fluent 2 tokens、Mica/Acrylic、全站浅/深色主题、本地固定资源
+- 🎨 十个生产页面已完成 Material Design 3 Expressive 迁移；MICL 组件、M3 Tokens、全站浅/深色主题、本地固定资源
 
 ---
 
@@ -90,7 +98,7 @@ Learnchive 是一个面向中学生的全栈学习工作台：把作业规划、
 | **Flashcards 闪卡** | 手动 CRUD、从笔记 AI 生成、翻面复习、1/3/5 评分、掌握度与下次复习日期、到期队列 |
 | **Errors 错题本** | 错题 CRUD、知识点标签、掌握状态、答案/错因折叠、AI 学科与知识点归类建议 |
 | **Reports 学习报告** | 按日期查看本地学习汇总、目标进度、任务回顾、学科投入、时间线、建议、打印 |
-| **Settings 设置** | Fluent 重设计；昵称/资料邮箱/头像色、目标/番茄钟时长、AI 服务状态、环境变量说明、演示数据载入/清除、JSON 导出、浅/深色主题、跟随系统、减少动画。资料邮箱与登录邮箱不是同一个字段，登录邮箱不在此页修改 |
+| **Settings 设置** | Material 3 重设计；昵称/资料邮箱/头像色、目标/番茄钟时长、AI 服务状态、环境变量说明、演示数据载入/清除、JSON 导出、浅/深色主题、跟随系统、减少动画。资料邮箱与登录邮箱不是同一个字段，登录邮箱不在此页修改 |
 
 ### 页面预览
 
@@ -106,23 +114,15 @@ Learnchive 是一个面向中学生的全栈学习工作台：把作业规划、
 | --- | --- |
 | ![AI Toolbox](docs/screenshots/ai-toolbox.png) | ![Mobile](docs/screenshots/mobile-dashboard.png) |
 
-### Fluent UI 组件实验室（实验，不是生产页面）
+### Material 3 UI 资源
 
-已引入固定版本 `@fluentui/web-components@3.2.1`，资源保存在本地，不依赖 CDN、React 或 Vue。独立测试页验证了 Mica / Acrylic、Fluent 2 tokens、表单 FormData、Dialog、Menu、Tooltip、Progress Bar、Spinner 与响应式布局。
+生产页面使用本地 **MICL v9.1.2** 和 `md3-theme.css`，不依赖 CDN、React 或 Vue。
 
-- 本地地址：`http://127.0.0.1:5000/lab/fluent-lab.html`
-- 集成说明：`docs/FLUENT_UI_INTEGRATION.md`
-- 全部十个生产页面已完成 Fluent 设计系统迁移；Settings 为已验收基准。
-- 全站迁移说明与九页前后截图：`docs/ALL_PAGES_FLUENT_MIGRATION.md`
-- Settings 基准说明：`docs/SETTINGS_FLUENT_MIGRATION.md`
-
-| Fluent Lab · Light | Fluent Lab · Dark |
-| --- | --- |
-| ![Fluent Lab light](docs/screenshots/fluent-lab-1440.png) | ![Fluent Lab dark](docs/screenshots/fluent-lab-dark.png) |
-
-| Settings Before | Settings After |
-| --- | --- |
-| ![Settings before](docs/screenshots/settings-before-1440.png) | ![Settings after](docs/screenshots/settings-after-1440.png) |
+- 本地组件：`frontend/vendor/micl/micl.css`、`micl.js`
+- M3 Token：`frontend/css/md3-theme.css`
+- 页面适配：`frontend/css/learnchive-m3.css`
+- 第三方记录：`docs/THIRD_PARTY_UI.md`
+- 旧的 Fluent 文件仅保留作历史对照，不再被生产页面加载。
 
 ---
 
@@ -469,7 +469,7 @@ studyflow/
 ├── data/                      # SQLite 与上传文件（运行时创建）
 ├── docs/
 │   ├── API.md
-│   ├── UI_DESIGN_SYSTEM.md    # Fluent 设计系统、响应式与页面构图
+│   ├── UI_DESIGN_SYSTEM.md    # Material 3 设计系统、响应式与页面构图
 │   └── screenshots/
 ├── scripts/
 │   ├── init_db.py
@@ -600,7 +600,7 @@ python scripts/test_ai_connection.py --capability all
 6. **无后台任务队列**。AI 请求是同步的，受浏览器 fetch 90 秒和模型自身超时限制；大型视觉请求可能较慢。
 7. **番茄钟不跨页面持续计时**。离开 Focus 页面会停止当前计时，建议完成一轮后离开或使用手动补录。
 8. **知识图谱与笔记 PDF 等高级能力未做**。当前支持 Markdown 图片识别、检查、KaTeX 与 Cytoscape 交互图。
-9. **UI 已迁移到 Fluent 设计系统**，覆盖 10 个页面与多档响应式视口，支持浅/深色主题；详见 [全站 Fluent 迁移](docs/ALL_PAGES_FLUENT_MIGRATION.md)。
+9. **UI 已迁移到 Material Design 3 Expressive**，覆盖 10 个生产页面与多档响应式视口，支持浅色、深色和跟随系统主题；详见 [第三方 UI 资源记录](docs/THIRD_PARTY_UI.md)。
 10. **自动备份未实现**。只有手动脚本：`backup_db.sh`（DB + uploads 压缩包）、`backup_snapshot.py`（DB + uploads 快照、完整性/恢复检查）和 `restore_snapshot.py`（显式恢复数据库；上传文件需手动恢复）。仓库没有 cron/systemd timer；设置页 JSON 导出不是完整服务器备份。
 
 ---

@@ -13,6 +13,7 @@ import dashboardPage from "./pages/dashboard.js";
 import plannerPage from "./pages/planner.js";
 import analyticsPage from "./pages/analytics.js";
 import aiToolboxPage from "./pages/ai-toolbox.js";
+import subjectsPage from "./pages/subjects.js";
 import notesPage from "./pages/notes.js";
 import focusPage from "./pages/focus.js";
 import flashcardsPage from "./pages/flashcards.js";
@@ -25,6 +26,7 @@ const pageRoutes = {
   planner: plannerPage,
   analytics: analyticsPage,
   "ai-toolbox": aiToolboxPage,
+  subjects: subjectsPage,
   notes: notesPage,
   focus: focusPage,
   flashcards: flashcardsPage,

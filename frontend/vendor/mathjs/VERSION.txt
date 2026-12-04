@@ -1,0 +1,2 @@
+mathjs 15.3.0
+Source: https://registry.npmjs.org/mathjs/-/mathjs-15.3.0.tgz

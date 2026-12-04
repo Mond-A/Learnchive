@@ -1,0 +1,90 @@
+[
+  {
+    "id": "cloze-1",
+    "category": "词汇",
+    "difficulty": 2,
+    "context": "My sister is very ______. She always helps our neighbours carry heavy bags.",
+    "answer": "kind",
+    "choices": ["kind", "lazy", "angry", "quiet"],
+    "explanation": "后一句说姐姐总是帮邻居搬重物，说明她善良、热心。kind 表示“善良的”。",
+    "clue": "后一句的 always helps 是正向线索。",
+    "distractors": ["lazy 表示懒惰，和帮助别人矛盾。", "angry 表示生气，语境没有冲突。", "quiet 表示安静，不能解释主动帮忙。"]
+  },
+  {
+    "id": "cloze-2",
+    "category": "语法",
+    "difficulty": 2,
+    "context": "Look! The children ______ football on the playground now.",
+    "answer": "are playing",
+    "choices": ["play", "are playing", "played", "will play"],
+    "explanation": "Look 和 now 提示现在进行时，主语 children 是复数，结构为 are + doing。",
+    "clue": "Look! 和 now 是现在进行时的标志。",
+    "distractors": ["play 是一般现在时，不能突出“正在”。", "played 是过去时。", "will play 是将来时。"]
+  },
+  {
+    "id": "cloze-3",
+    "category": "阅读",
+    "difficulty": 3,
+    "context": "Tom missed the bus, so he had to ______ to school. Luckily, he arrived on time.",
+    "answer": "run",
+    "choices": ["run", "fly", "swim", "drive"],
+    "explanation": "错过公交车后，他只能跑着去学校；Luckily 说明仍按时到达。run 符合交通语境。",
+    "clue": "missed the bus 与 had to 构成因果关系。",
+    "distractors": ["fly 不符合学生上学方式。", "swim 没有水域线索。", "drive 需要驾驶资格和车辆。"]
+  },
+  {
+    "id": "cloze-4",
+    "category": "词汇",
+    "difficulty": 2,
+    "context": "Please ______ the light before you leave the classroom. We should save energy.",
+    "answer": "turn off",
+    "choices": ["turn off", "turn on", "put on", "look after"],
+    "explanation": "离开教室前关灯以节约能源，turn off 表示关闭。",
+    "clue": "save energy 提示要关闭电器。",
+    "distractors": ["turn on 是打开。", "put on 是穿上/上演。", "look after 是照顾。"]
+  },
+  {
+    "id": "cloze-5",
+    "category": "语法",
+    "difficulty": 3,
+    "context": "If it ______ tomorrow, we will stay at home and read.",
+    "answer": "rains",
+    "choices": ["rains", "will rain", "rained", "is raining"],
+    "explanation": "if 引导的条件状语从句遵循“主将从现”：主句 will stay，从句用一般现在时 rains。",
+    "clue": "主句 will stay 是将来时。",
+    "distractors": ["will rain 不能用于该条件从句。", "rained 与将来语境不符。", "is raining 强调正在进行，不符合条件句。"]
+  },
+  {
+    "id": "cloze-6",
+    "category": "阅读",
+    "difficulty": 3,
+    "context": "The book is ______ than the one I read last month. It has more pages and a longer story.",
+    "answer": "thicker",
+    "choices": ["thick", "thicker", "thickest", "more thick"],
+    "explanation": "than 提示比较级；thick 是单音节形容词，比较级为 thicker。",
+    "clue": "than 和 more pages 都是比较线索。",
+    "distractors": ["thick 是原级。", "thickest 是最高级。", "more thick 形式错误。"]
+  },
+  {
+    "id": "cloze-7",
+    "category": "词汇",
+    "difficulty": 2,
+    "context": "We should ______ our hands before eating. It is a good habit.",
+    "answer": "wash",
+    "choices": ["wash", "watch", "waste", "wake"],
+    "explanation": "吃饭前洗手是卫生习惯；wash our hands 表示洗手。",
+    "clue": "before eating 和 good habit 提供生活常识线索。",
+    "distractors": ["watch 是观看。", "waste 是浪费。", "wake 是醒来。"]
+  },
+  {
+    "id": "cloze-8",
+    "category": "语法",
+    "difficulty": 2,
+    "context": "There ______ some milk and two apples in the fridge.",
+    "answer": "is",
+    "choices": ["is", "are", "have", "has"],
+    "explanation": "There be 句型遵循就近原则，最近的名词 milk 是不可数名词，因此用 is。",
+    "clue": "some milk 紧跟在 be 动词后。",
+    "distractors": ["are 与不可数名词 milk 不匹配。", "have/has 不能用于 there be 句型。"]
+  }
+]

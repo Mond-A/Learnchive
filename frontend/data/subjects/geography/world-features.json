@@ -1,0 +1,20 @@
+{
+  "rivers": [
+    {"id": "amazon", "name": "亚马孙河", "points": [[-78, -4], [-70, -4], [-62, -4], [-55, -3], [-50, -1]]},
+    {"id": "nile", "name": "尼罗河", "points": [[32, 30], [31, 25], [33, 20], [33, 15], [32, 10], [31, 3]]},
+    {"id": "yangtze", "name": "长江", "points": [[91, 33], [100, 30], [110, 30], [118, 32], [121, 31]]},
+    {"id": "mississippi", "name": "密西西比河", "points": [[-95, 47], [-92, 40], [-90, 35], [-91, 30]]}
+  ],
+  "mountains": [
+    {"id": "himalaya", "name": "喜马拉雅山脉", "lon": 86, "lat": 28},
+    {"id": "andes", "name": "安第斯山脉", "lon": -70, "lat": -20},
+    {"id": "rockies", "name": "落基山脉", "lon": -110, "lat": 45},
+    {"id": "alps", "name": "阿尔卑斯山脉", "lon": 8, "lat": 46}
+  ],
+  "terrain": [
+    {"id": "sahara", "name": "撒哈拉沙漠", "lon": 13, "lat": 23},
+    {"id": "amazon-basin", "name": "亚马孙平原", "lon": -62, "lat": -4},
+    {"id": "tibet", "name": "青藏高原", "lon": 88, "lat": 33},
+    {"id": "great-plains", "name": "大平原", "lon": -100, "lat": 40}
+  ]
+}

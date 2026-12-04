@@ -30,6 +30,7 @@ from .routes.meta import bp as meta_bp
 from .routes.notes import bp as notes_bp
 from .routes.reports import bp as reports_bp
 from .routes.study import bp as study_bp
+from .routes.subjects import bp as subjects_bp
 from .routes.tasks import bp as tasks_bp
 from .routes.uploads import bp as uploads_bp
 from .services.demo_data import seed_demo_data
@@ -51,6 +52,7 @@ def _register_blueprints(app: Flask) -> None:
         errors_bp,
         exams_bp,
         reports_bp,
+        subjects_bp,
     ):
         app.register_blueprint(blueprint, url_prefix="/api")
 

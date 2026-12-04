@@ -1,0 +1,2 @@
+vis-network 10.1.5
+Source: https://registry.npmjs.org/vis-network/-/vis-network-10.1.5.tgz

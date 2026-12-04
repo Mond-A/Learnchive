@@ -35,7 +35,45 @@
 - **使用范围**：导航、按钮、卡片、空状态、提示和状态图标。
 - **处理**：保留现有 Lucide 图标体系，不替换为 Material Symbols，不新增图标 CDN。
 
-## 已检查但未引入
+### JSXGraph
+
+- **版本**：1.14.3
+- **许可证**：MIT（上游同时提供 LGPL-3.0，本项目选择 MIT）
+- **本地路径**：`frontend/vendor/jsxgraph/`
+- **使用范围**：数学动态几何、函数图像。
+- **固定来源**：npm `jsxgraph@1.14.3`，本地 `jsxgraphcore.js` + `jsxgraph.css`。
+- **说明**：保留 `LICENSE.MIT`；无运行时 CDN。
+
+### Math.js
+
+- **版本**：15.3.0
+- **许可证**：Apache-2.0
+- **本地路径**：`frontend/vendor/mathjs/`
+- **使用范围**：数学表达式解析、分数/根式/化简/求值。
+- **说明**：保留 `LICENSE`、`NOTICE`；无运行时 CDN。
+
+### vis-timeline / vis-network
+
+- **vis-timeline**：8.5.6，Apache-2.0（上游同时提供 MIT）
+- **vis-network**：10.1.5，Apache-2.0 / MIT
+- **本地路径**：`frontend/vendor/vis-timeline/`、`frontend/vendor/vis-network/`
+- **使用范围**：历史时间轴、人物关系图。
+- **说明**：只加载 standalone UMD/CSS；保留许可证和 VERSION；无运行时 CDN。
+
+### 地理数据
+
+- **Natural Earth**：公共领域（public domain）。
+- **本地路径**：`frontend/data/subjects/geography/`
+- **使用范围**：世界国家底图、中国省级行政区底图、地理识图。
+- **限制**：当前中国数据为 31 个省级行政区，暂不含港澳台；正式发布前必须由项目方完成地图管理合规和边界复核。
+- **未使用**：`world-explorer`、`cnhistory`、`mundi` 的无许可证/桌面代码或数据。
+
+### 历史、语文与英语数据
+
+- 历史事件、人物、关系：项目人工整理，字段含 `source`、`verified`；不是第三方数据库的直接拷贝。
+- 古诗词/文言文：公版原文；译文、注释、赏析为本项目教学改写。
+- 英语语境填空：项目自编初中示例；未使用高中词库冒充初中题库。
+
 
 ### Beer CSS
 

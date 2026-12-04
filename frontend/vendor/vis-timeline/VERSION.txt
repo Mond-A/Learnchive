@@ -1,0 +1,2 @@
+vis-timeline 8.5.6
+Source: https://registry.npmjs.org/vis-timeline/-/vis-timeline-8.5.6.tgz

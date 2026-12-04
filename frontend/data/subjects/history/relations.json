@@ -1,0 +1,18 @@
+[
+  {"from":"kongzi","to":"yanhui","type":"师承","detail":"颜回是孔子弟子，以好学、安贫乐道受到孔子称赞。","source":"《论语·雍也》《史记·仲尼弟子列传》"},
+  {"from":"qinshihuang","to":"lisi","type":"政治","detail":"李斯任秦朝丞相，协助秦始皇推行郡县制和统一措施。","source":"《史记·李斯列传》"},
+  {"from":"qinshihuang","to":"wangjian","type":"军事","detail":"王翦为秦将，参与秦灭六国的多场战争。","source":"《史记·白起王翦列传》"},
+  {"from":"qinshihuang","to":"fusu","type":"亲属","detail":"扶苏是秦始皇长子。","source":"《史记·秦始皇本纪》"},
+  {"from":"liubang","to":"xiangyu","type":"军事","detail":"楚汉战争中，刘邦与项羽争夺天下。","source":"《史记·项羽本纪》《史记·高祖本纪》"},
+  {"from":"liubang","to":"lvzhi","type":"亲属","detail":"吕雉是汉高祖刘邦的皇后。","source":"《史记·吕太后本纪》"},
+  {"from":"hanwudi","to":"zhangqian","type":"政治","detail":"汉武帝派遣张骞出使西域。","source":"《史记·大宛列传》"},
+  {"from":"hanwudi","to":"simaqian","type":"政治","detail":"司马迁任太史令，因李陵事件受汉武帝处罚，仍完成《史记》。","source":"《汉书·司马迁传》"},
+  {"from":"caocao","to":"liubei","type":"军事","detail":"曹操与刘备在东汉末年多次交战，后形成魏蜀对立。","source":"《三国志》"},
+  {"from":"caocao","to":"sunquan","type":"军事","detail":"赤壁之战中孙权与刘备联军击败曹操。","source":"《三国志·吴书·吴主传》"},
+  {"from":"liubei","to":"zhugeliang","type":"政治","detail":"刘备三顾茅庐，诸葛亮出任军师，辅佐蜀汉。","source":"《三国志·蜀书·诸葛亮传》"},
+  {"from":"liubei","to":"sunquan","type":"政治","detail":"赤壁之战前孙刘结盟，战后围绕荆州产生矛盾。","source":"《三国志》"},
+  {"from":"tangtaizong","to":"weizheng","type":"政治","detail":"魏征任谏议大夫，多次直言进谏唐太宗。","source":"《旧唐书·魏征传》"},
+  {"from":"yuefei","to":"qinhui","type":"政治","detail":"秦桧主张与金议和，参与陷害岳飞。","source":"《宋史·岳飞传》《宋史·秦桧传》"},
+  {"from":"wanganshi","to":"simaguang","type":"政治","detail":"王安石主持变法，司马光反对新法，两人形成政治分歧。","source":"《宋史·王安石传》《宋史·司马光传》"},
+  {"from":"sunzhongshan","to":"yuan-shikai","type":"政治","detail":"辛亥革命后孙中山让位袁世凯，后袁世凯复辟帝制，双方政治立场冲突。","source":"《中国近代史》等；史实以教材为准"}
+]

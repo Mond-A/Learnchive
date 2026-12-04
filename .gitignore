@@ -16,6 +16,13 @@ backups/
 *.sqlite
 *.sqlite3
 *.db
+
+# Subject-tool static data is part of the application; keep it tracked.
+!frontend/data/
+frontend/data/*
+!frontend/data/subjects/
+!frontend/data/subjects/**
+
 # Temporary audit/test artifacts
 .tmp/
 .pytest_cache/

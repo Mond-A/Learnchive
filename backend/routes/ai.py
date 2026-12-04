@@ -259,6 +259,76 @@ def classify_error():
     return success(result, ai=ai_info)
 
 
+@bp.post("/ai/subjects/assist")
+def subject_assist():
+    """Explain a subject-tool answer without replacing deterministic calculations."""
+    user_id = get_current_user_id()
+    data = json_body()
+    subject = text_field(data, "subject", "学科", required=True, max_length=30)
+    tool = text_field(data, "tool", "工具", required=True, max_length=80)
+    question = text_field(data, "question", "题目", required=True, max_length=10000)
+    attempt = text_field(data, "attempt", "学生作答", max_length=10000)
+    context = text_field(data, "context", "上下文", max_length=5000)
+    service = AIService.from_app(user_id)
+    if service.resolve_mode("text").get("mode") != "live":
+        raise AIServiceError(
+            "AI 当前处于演示或未配置状态，暂时不能进行分析。",
+            code="AI_NOT_LIVE",
+            status_code=503,
+        )
+    system_prompt = (
+        "你是 Learnchive 的学科学习助手。只做解释、诊断和练习建议，不编造事实，"
+        "不替代题目中的确定性计算结果。用简体中文回答，严格输出一个 JSON 对象，"
+        "字段为 summary（字符串）、steps（字符串数组，2-6 条）、"
+        "misconceptions（字符串数组，0-4 条）、practice（字符串数组，1-3 条）。"
+        "如果题目信息不足，在 summary 中明确说明，不要猜测答案。"
+    )
+    user_prompt = (
+        f"学科：{subject}\n工具：{tool}\n题目：{question}\n"
+        f"学生作答：{attempt or '未提供'}\n补充上下文：{context or '无'}\n"
+        "请分析学生的思路和可能错误，并给出可操作的下一步。"
+    )
+
+    def validate(value):
+        if not isinstance(value, dict):
+            raise ValueError("not an object")
+        summary = str(value.get("summary") or "").strip()
+        if not summary:
+            raise ValueError("summary missing")
+        result = {
+            "summary": summary[:3000],
+            "steps": [str(x)[:1000] for x in (value.get("steps") or []) if str(x).strip()][:6],
+            "misconceptions": [
+                str(x)[:1000]
+                for x in (value.get("misconceptions") or [])
+                if str(x).strip()
+            ][:4],
+            "practice": [
+                str(x)[:1000] for x in (value.get("practice") or []) if str(x).strip()
+            ][:3],
+        }
+        return result
+
+    try:
+        result, _usage, info = service.complete_json(
+            capability="text",
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            validator=validate,
+            temperature=0.2,
+            max_tokens=1800,
+        )
+    except AIServiceError:
+        raise
+    except Exception as exc:
+        raise AIServiceError(
+            "AI 分析暂时不可用，请稍后重试。",
+            code="AI_SUBJECT_UNAVAILABLE",
+            status_code=503,
+        ) from exc
+    return success(result, ai=info)
+
+
 @bp.post("/ai/flashcards/generate")
 def generate_flashcards():
     user_id = get_current_user_id()

@@ -43,6 +43,12 @@ export const NAV_GROUPS = [
     label: "学习工具",
     items: [
       {
+        route: "subjects",
+        label: "学科工具",
+        icon: "shapes",
+        description: "数学、语文、英语、生物、地理、历史和物理实验",
+      },
+      {
         route: "focus",
         label: "专注计时",
         icon: "timer",
@@ -84,7 +90,7 @@ const ROUTE_LABELS = Object.fromEntries(
   ])
 );
 const PRIMARY_ROUTES = ["dashboard", "planner", "analytics", "ai-toolbox"];
-const MORE_ROUTES = ["notes", "focus", "flashcards", "errors", "reports", "settings"];
+const MORE_ROUTES = ["subjects", "notes", "focus", "flashcards", "errors", "reports", "settings"];
 
 function railItem(item, extraClass = "") {
   return `<a class="micl-navigationrail__item ${extraClass}" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">

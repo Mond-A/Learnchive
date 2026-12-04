@@ -1,0 +1,23 @@
+[
+  {"id":"qin-unification","title":"秦统一六国","year":-221,"endYear":-221,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"统一","summary":"秦王嬴政灭六国，建立中国历史上第一个统一多民族封建国家，推行郡县制、统一文字度量衡。","source":"《史记·秦始皇本纪》"},
+  {"id":"great-wall","title":"秦修长城","year":-214,"endYear":-214,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"工程","summary":"秦朝连接和修缮北方长城，加强边防，也加重了百姓徭役。","source":"《史记·蒙恬列传》"},
+  {"id":"chen-sheng","title":"陈胜吴广起义","year":-209,"endYear":-209,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"起义","summary":"中国历史上第一次大规模农民起义，提出“王侯将相宁有种乎”。","source":"《史记·陈涉世家》"},
+  {"id":"chu-han","title":"楚汉之争","year":-206,"endYear":-202,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"战争","summary":"刘邦与项羽争夺统治权，刘邦最终建立西汉。","source":"《史记·项羽本纪》《史记·高祖本纪》"},
+  {"id":"zhang-qian","title":"张骞出使西域","year":-138,"endYear":-126,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"外交","summary":"张骞两次出使西域，促进汉朝与西域的交往和丝绸之路的开通。","source":"《史记·大宛列传》"},
+  {"id":"han-confucianism","title":"汉武帝尊崇儒术","year":-134,"endYear":-134,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"思想","summary":"汉武帝接受董仲舒建议，罢黜百家、尊崇儒术，儒学成为正统思想。","source":"《汉书·武帝纪》《汉书·董仲舒传》"},
+  {"id":"red-cliffs","title":"赤壁之战","year":208,"endYear":208,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"战争","summary":"孙刘联军以少胜多击败曹操，为三国鼎立局面奠定基础。","source":"《三国志·吴书·周瑜传》"},
+  {"id":"three-kingdoms","title":"三国鼎立","year":220,"endYear":280,"period":"古代","grade":7,"textbook":"统编版七年级上册","category":"政权","summary":"魏、蜀、吴三个政权并立，最终由西晋统一。","source":"《三国志》"},
+  {"id":"sui-unification","title":"隋统一全国","year":589,"endYear":589,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"统一","summary":"隋灭陈，结束长期分裂，重建统一国家。","source":"《隋书·高祖纪》"},
+  {"id":"zhenguan","title":"贞观之治","year":627,"endYear":649,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"治世","summary":"唐太宗吸取隋亡教训，轻徭薄赋、虚心纳谏，出现政治清明、经济发展的局面。","source":"《贞观政要》《旧唐书·太宗本纪》"},
+  {"id":"an-lushan","title":"安史之乱","year":755,"endYear":763,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"战乱","summary":"安禄山、史思明发动叛乱，唐朝由盛转衰，藩镇割据加剧。","source":"《旧唐书·安禄山传》《资治通鉴》"},
+  {"id":"wang-an-shi","title":"王安石变法","year":1069,"endYear":1085,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"改革","summary":"宋神宗时期王安石推行青苗法、募役法等，旨在富国强兵，但执行中产生弊端。","source":"《宋史·王安石传》"},
+  {"id":"yue-fei","title":"岳飞抗金","year":1140,"endYear":1140,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"战争","summary":"岳飞率军抗击金军，取得郾城大捷，后以“莫须有”罪名被害。","source":"《宋史·岳飞传》"},
+  {"id":"yuan-unification","title":"元朝统一","year":1279,"endYear":1279,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"统一","summary":"元灭南宋，完成全国统一，行省制度对后世影响深远。","source":"《元史·世祖本纪》"},
+  {"id":"zheng-he","title":"郑和下西洋","year":1405,"endYear":1433,"period":"古代","grade":7,"textbook":"统编版七年级下册","category":"航海","summary":"郑和七次下西洋，最远到达非洲东海岸和红海沿岸，增进中外交流。","source":"《明史·郑和传》"},
+  {"id":"opium-war","title":"鸦片战争","year":1840,"endYear":1842,"period":"近代","grade":8,"textbook":"统编版八年级上册","category":"战争","summary":"英国发动鸦片战争，清政府战败，签订《南京条约》，中国开始沦为半殖民地半封建社会。","source":"《清史稿》、中英《南京条约》"},
+  {"id":"jiawu","title":"甲午中日战争","year":1894,"endYear":1895,"period":"近代","grade":8,"textbook":"统编版八年级上册","category":"战争","summary":"清政府战败，签订《马关条约》，民族危机空前加深。","source":"《清史稿》、中日《马关条约》"},
+  {"id":"xinhai","title":"辛亥革命","year":1911,"endYear":1911,"period":"近代","grade":8,"textbook":"统编版八年级上册","category":"革命","summary":"武昌起义爆发，推翻清朝统治，结束两千多年的君主专制制度。","source":"《辛亥革命史》等；史实以教材为准"},
+  {"id":"may-fourth","title":"五四运动","year":1919,"endYear":1919,"period":"近代","grade":8,"textbook":"统编版八年级上册","category":"运动","summary":"巴黎和会外交失败引发学生爱国运动，工人阶级登上政治舞台。","source":"《中国近代史》等；史实以教材为准"},
+  {"id":"founding","title":"中华人民共和国成立","year":1949,"endYear":1949,"period":"现代","grade":8,"textbook":"统编版八年级下册","category":"建国","summary":"开国大典举行，中华人民共和国成立，中国历史进入新纪元。","source":"《中华人民共和国史》等；史实以教材为准"},
+  {"id":"reform","title":"改革开放开始","year":1978,"endYear":1978,"period":"现代","grade":8,"textbook":"统编版八年级下册","category":"改革","summary":"中共十一届三中全会作出改革开放的历史性决策，工作重心转移到经济建设。","source":"《中国共产党简史》等；史实以教材为准"}
+]

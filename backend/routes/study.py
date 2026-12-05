@@ -194,6 +194,11 @@ def create_session():
     now = now_local()
     if not started_at:
         start_dt = now - timedelta(minutes=duration)
+        # Keep an implicit session within the local day it was completed on.
+        # Otherwise a 25-minute session completed just after midnight would be
+        # dated to the previous day and disappear from today's history.
+        if start_dt.date() != now.date():
+            start_dt = now.replace(hour=0, minute=0, second=0, microsecond=0)
         started_at = start_dt.isoformat()
     if not ended_at:
         try:

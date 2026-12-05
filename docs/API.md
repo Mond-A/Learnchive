@@ -1,6 +1,6 @@
 # Learnchive REST API
 
-版本：`2.4.0`
+版本：`2.4.1`
 
 API 前缀：`/api`  
 默认服务地址：`http://127.0.0.1:5000`
@@ -279,7 +279,7 @@ AI 接口额外在顶层返回 `ai`：
 需要登录的健康检查。
 
 ```json
-{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.4.0","server_time":"..."}}
+{"ok":true,"data":{"status":"ok","app":"Learnchive","version":"2.4.1","server_time":"..."}}
 ```
 
 ### `GET /api/health/db`
@@ -924,6 +924,35 @@ Query：`subject`、`range`。
 ### 笔记检查 / 知识图
 
 已在上文 Notes 部分说明。这两个接口也会返回 `ai` 元数据。
+
+### AI 批阅
+
+`POST /api/ai-grading/grade`
+
+```json
+{
+  "task_id": 12,
+  "subject": "数学",
+  "question": "已知 f(x)=2x+1，求 f(3)。",
+  "reference_answer": "f(3)=2×3+1=7。",
+  "student_answer": "f(3)=6",
+  "max_score": 10,
+  "add_to_errors": true
+}
+```
+
+- `task_id` 可选；提供时必须属于当前用户且状态为 `completed`。
+- `add_to_errors` 默认 `true`，开启时将本次批阅作为错题写入现有 `error_records`。
+- 返回 `data.session`、`data.error` 和顶层 `ai` 元数据。
+- 批阅会话保存在 `ai_grading_sessions`，不保存 API Key 或原始上传文件。
+
+`GET /api/ai-grading/history?limit=20`
+
+返回当前用户的批阅历史，按时间倒序。
+
+`POST /api/ai-grading/<session_id>/error`
+
+将已有批阅会话加入错题本；重复调用会返回同一个错题记录。
 
 ---
 

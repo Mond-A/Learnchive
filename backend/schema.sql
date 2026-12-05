@@ -330,3 +330,23 @@ CREATE TABLE IF NOT EXISTS subject_tool_attempts (
 
 CREATE INDEX IF NOT EXISTS idx_subject_attempts_user ON subject_tool_attempts(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_subject_attempts_subject ON subject_tool_attempts(user_id, subject, tool);
+
+-- v2.4.1: AI grading sessions and optional error-book linkage.
+CREATE TABLE IF NOT EXISTS ai_grading_sessions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    task_id          INTEGER REFERENCES tasks(id) ON DELETE SET NULL,
+    subject          TEXT NOT NULL,
+    task_title       TEXT NOT NULL DEFAULT '',
+    question         TEXT NOT NULL,
+    reference_answer TEXT NOT NULL,
+    student_answer   TEXT NOT NULL DEFAULT '',
+    score            REAL NOT NULL DEFAULT 0,
+    max_score        REAL NOT NULL DEFAULT 100,
+    result_json      TEXT NOT NULL DEFAULT '{}',
+    error_id         INTEGER REFERENCES error_records(id) ON DELETE SET NULL,
+    created_at       TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ai_grading_user ON ai_grading_sessions(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_ai_grading_task ON ai_grading_sessions(user_id, task_id);

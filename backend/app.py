@@ -24,6 +24,7 @@ from .routes.dashboard import bp as dashboard_bp
 from .routes.errors import bp as errors_bp
 from .routes.exams import bp as exams_bp
 from .routes.flashcards import bp as flashcards_bp
+from .routes.grading import bp as grading_bp
 from .routes.grades import bp as grades_bp
 from .routes.guest_import import bp as guest_import_bp
 from .routes.meta import bp as meta_bp
@@ -53,6 +54,7 @@ def _register_blueprints(app: Flask) -> None:
         exams_bp,
         reports_bp,
         subjects_bp,
+        grading_bp,
     ):
         app.register_blueprint(blueprint, url_prefix="/api")
 

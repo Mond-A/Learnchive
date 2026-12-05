@@ -32,6 +32,12 @@ export const NAV_GROUPS = [
         description: "批改作文、润色表达、分析句子和出题",
       },
       {
+        route: "ai-grading",
+        label: "AI 批阅",
+        icon: "clipboard-check",
+        description: "批阅已完成作业，并把错题加入错题本",
+      },
+      {
         route: "notes",
         label: "课堂笔记",
         icon: "notebook-pen",
@@ -90,7 +96,7 @@ const ROUTE_LABELS = Object.fromEntries(
   ])
 );
 const PRIMARY_ROUTES = ["dashboard", "planner", "analytics", "ai-toolbox"];
-const MORE_ROUTES = ["subjects", "notes", "focus", "flashcards", "errors", "reports", "settings"];
+const MORE_ROUTES = ["ai-grading", "subjects", "notes", "focus", "flashcards", "errors", "reports", "settings"];
 
 function railItem(item, extraClass = "") {
   return `<a class="micl-navigationrail__item ${extraClass}" href="#/${item.route}" data-route="${item.route}" title="${item.description || item.label}">

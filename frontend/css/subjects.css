@@ -709,6 +709,30 @@
   cursor: pointer;
 }
 
+.subject-map-svg .map-region-marker {
+  fill: var(--md-sys-color-primary);
+  stroke: var(--md-sys-color-surface);
+  stroke-width: 2;
+  cursor: pointer;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.subject-map-svg .map-region-marker:hover {
+  fill: var(--md-sys-color-secondary);
+}
+
+.subject-map-svg .map-region-marker.is-correct {
+  fill: var(--md-sys-color-success);
+}
+
+.subject-map-svg .map-region-marker.is-wrong {
+  fill: var(--md-sys-color-error);
+}
+
+.subject-map-svg .map-region-marker.is-target {
+  fill: var(--md-sys-color-tertiary);
+}
+
 .subject-map-tooltip {
   position: absolute;
   z-index: 2;

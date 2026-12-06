@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { icon, refreshIcons } from "../components/icons.js";
 import { openConfirm, openModal } from "../components/modal.js";
+import { openExamAnalysis } from "../components/exam-analysis.js";
 import { aiBanner, aiModeBadge } from "../components/ai-display.js";
 import { showToast, toastError } from "../components/toast.js";
 import { refreshCurrent } from "../router.js";
@@ -92,6 +93,9 @@ function buildPage(container, analytics) {
           <p class="page-subtitle">整理考试记录，观察各科变化，用数据找到下一步值得投入的方向。</p>
         </div>
         <div class="page-actions">
+          <button type="button" class="btn btn-secondary" data-exam-analysis>
+            ${icon("scan-line")}<span>试卷分析</span>
+          </button>
           <button type="button" class="btn btn-secondary" data-ai-grades ${hasRecords ? "" : "disabled title='请先录入成绩'"}>
             ${icon("sparkles")}<span>让 AI 解读成绩</span>
           </button>
@@ -388,6 +392,13 @@ function bindEvents(container) {
   });
   container.querySelectorAll("[data-ai-grades]").forEach((button) => {
     button.addEventListener("click", () => requestAIAnalysis(container, button));
+  });
+  container.querySelectorAll("[data-exam-analysis]").forEach((button) => {
+    button.addEventListener("click", () =>
+      openExamAnalysis({
+        onSaved: () => refreshCurrent({ preserveScroll: true }),
+      })
+    );
   });
   container.querySelector("#grade-subject-filter")?.addEventListener("change", (event) => {
     state.subject = event.target.value;

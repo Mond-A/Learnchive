@@ -1,7 +1,6 @@
 import { api } from "../api.js";
 import { icon, refreshIcons } from "../components/icons.js";
 import { openConfirm, openModal } from "../components/modal.js";
-import { openExamAnalysis } from "../components/exam-analysis.js";
 import { aiBanner, aiModeBadge } from "../components/ai-display.js";
 import { showToast, toastError } from "../components/toast.js";
 import { refreshCurrent } from "../router.js";
@@ -143,7 +142,6 @@ function renderPage(container) {
           <p class="page-subtitle">把做错的题和错因记下来，按知识点整理，之后有针对性地复习。重点不是抄题，而是知道下次怎么避免。</p>
         </div>
         <div class="page-actions">
-          <button type="button" class="btn btn-secondary" data-exam-analysis>${icon("scan-line")}<span>试卷分析</span></button>
           <button type="button" class="btn btn-primary" data-add-error>${icon("plus")}<span>记录错题</span></button>
         </div>
       </header>
@@ -214,15 +212,6 @@ function renderPage(container) {
 function bindEvents(container) {
   container.querySelectorAll("[data-add-error]").forEach((button) => {
     button.addEventListener("click", () => openErrorModal());
-  });
-  container.querySelectorAll("[data-exam-analysis]").forEach((button) => {
-    button.addEventListener("click", () =>
-      openExamAnalysis({
-        onSaved: () => {
-          if (pageRoot) refreshCurrent();
-        },
-      })
-    );
   });
   container.querySelectorAll("[data-mastery-tab]").forEach((tab) => {
     tab.addEventListener("click", () => {

@@ -62,10 +62,11 @@
 
 ### 地理数据
 
-- **Natural Earth**：公共领域（public domain）。
+- **Natural Earth**：公共领域（public domain）；世界国家底图与部分中国省级底图。
+- **geoBoundaries CHN ADM1**：公共领域（public domain），用于补齐香港、澳门、台湾三个省级单位；来源为 geoBoundaries / Wikimedia Commons `China_blank_province_map.svg`，数据集页面：<https://www.geoboundaries.org/api/current/gbOpen/CHN/ADM1/>。
 - **本地路径**：`frontend/data/subjects/geography/`
 - **使用范围**：世界国家底图、中国省级行政区底图、地理识图。
-- **限制**：当前中国数据为 31 个省级行政区，暂不含港澳台；正式发布前必须由项目方完成地图管理合规和边界复核。
+- **限制**：当前中国数据为 34 个省级行政区，包含港澳台；正式发布前仍必须由项目方完成地图管理合规和边界复核。
 - **未使用**：`world-explorer`、`cnhistory`、`mundi` 的无许可证/桌面代码或数据。
 
 ### 历史、语文与英语数据

@@ -1,7 +1,9 @@
 import { api } from "../api.js";
 import { icon, refreshIcons } from "../components/icons.js";
+import { openExamAnalysis } from "../components/exam-analysis.js";
 import { aiBanner, aiModeBadge, aiResultFooter } from "../components/ai-display.js";
 import { showToast, toastError } from "../components/toast.js";
+import { refreshCurrent } from "../router.js";
 import { getMeta } from "../services/store.js";
 import {
   emptyState,
@@ -37,6 +39,7 @@ function pageMarkup() {
         <p class="page-subtitle">从已完成的作业开始，核对得分点、遗漏点和修改建议；你确认后，错题会进入现有错题本。</p>
       </div>
       <div class="page-actions">
+        <button type="button" class="btn btn-secondary" data-exam-analysis>${icon("scan-line")}<span>试卷分析</span></button>
         <a class="btn btn-secondary" href="#/errors">${icon("clipboard-list")}<span>进入错题本</span></a>
       </div>
     </header>
@@ -393,6 +396,11 @@ async function loadHistory() {
 function bindPage() {
   pageRoot.querySelector("#grading-task")?.addEventListener("change", (event) => {
     fillFromTask(event.target.value);
+  });
+  pageRoot.querySelector("[data-exam-analysis]")?.addEventListener("click", () => {
+    openExamAnalysis({
+      onSaved: () => refreshCurrent({ preserveScroll: true }),
+    });
   });
   pageRoot.querySelector("#grading-form")?.addEventListener("submit", submitGrade);
   pageRoot.querySelector("[data-grading-reset]")?.addEventListener("click", resetForm);

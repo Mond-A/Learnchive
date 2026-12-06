@@ -8,13 +8,15 @@ const MAPS = {
     viewBox: [0, 0, 920, 620],
     bounds: [73, 18, 135, 54],
     label: "中国省级行政区",
-    note: "Natural Earth 公共领域数据，31 个省级行政区（不含港澳台）；教材边界与地图管理要求需在正式发布前复核。",
+    markerIds: ["CN-HK", "CN-MO", "CN-TW"],
+    note: "Natural Earth / GeoBoundaries 公共领域数据，34 个省级行政区（含港澳台）；正式发布前需按地图管理要求复核边界。",
   },
   world: {
     path: "/data/subjects/geography/world.geojson",
     viewBox: [0, 0, 1000, 520],
     bounds: [-180, -60, 180, 85],
     label: "世界国家和地区",
+    markerIds: [],
     note: "Natural Earth 公共领域数据，177 个国家/地区；小岛屿与争议地区不代表本项目政治立场。",
   },
 };
@@ -42,14 +44,21 @@ function geometryPath(geometry, bounds, box) {
 
 function mapSvg(features, config, className = "") {
   const paths = features.map((feature) => `<path class="map-region" data-id="${escapeHTML(feature.properties.id)}" data-name="${escapeHTML(feature.properties.name)}" d="${geometryPath(feature.geometry, config.bounds, config.viewBox)}" tabindex="0" role="button" aria-label="${escapeHTML(feature.properties.name)}"></path>`).join("");
+  const markers = (config.markerIds || []).map((id) => {
+    const feature = features.find((item) => item.properties.id === id);
+    if (!feature) return "";
+    const [x, y] = project([feature.properties.center_lon, feature.properties.center_lat], config.bounds, config.viewBox);
+    return `<circle class="map-region-marker" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" data-id="${escapeHTML(id)}" data-name="${escapeHTML(feature.properties.name)}" tabindex="0" role="button" aria-label="${escapeHTML(feature.properties.name)}"><title>${escapeHTML(feature.properties.name)}</title></circle>`;
+  }).join("");
   return `<svg class="${className}" viewBox="${config.viewBox.join(" ")}" role="img" aria-label="${escapeHTML(config.label)}">
     <rect width="100%" height="100%" fill="var(--md-sys-color-surface)"></rect>
     ${paths}
+    ${markers}
   </svg>`;
 }
 
 export async function renderChina(host, ctx) {
-  return renderMapQuiz(host, ctx, "china", "中国地理识图", "点击省级行政区。题目会在省名、省会和区域之间切换。");
+  return renderMapQuiz(host, ctx, "china", "中国地理识图", "点击省级行政区（含港澳台）。题目会在省名、省会和区域之间切换。");
 }
 
 export async function renderWorld(host, ctx) {
@@ -124,7 +133,7 @@ async function renderMapQuiz(host, ctx, kind, title, subtitle) {
 
   function newQuestion() {
     answered = false;
-    svg.querySelectorAll(".map-region").forEach((node) => node.classList.remove("is-correct", "is-wrong", "is-target"));
+    svg.querySelectorAll(".map-region, .map-region-marker").forEach((node) => node.classList.remove("is-correct", "is-wrong", "is-target"));
     svg.querySelectorAll(".map-marker, .map-river").forEach((node) => node.classList.remove("is-correct", "is-target"));
     target = features[Math.floor(Math.random() * features.length)];
     featureTarget = null;
@@ -168,8 +177,7 @@ async function renderMapQuiz(host, ctx, kind, title, subtitle) {
       ctx.recordAttempt({ subject: "geography", tool: kind, correct: 1, total: 1, detail: { mode, target: expected.name } });
     } else {
       node.classList.add("is-wrong");
-      const correctNode = svg.querySelector(`[data-id="${CSS.escape(expected.id)}"]`);
-      correctNode?.classList.add("is-correct");
+      svg.querySelectorAll(`[data-id="${CSS.escape(expected.id)}"]`).forEach((item) => item.classList.add("is-correct"));
       answerNode.textContent = `正确答案：${expected.name}${mode === "capital" ? `，${kind === "china" ? "省会" : "首都"} ${expected.capital || "未知"}` : ""}。`;
       setFeedback(host, "#map-feedback", "再看一眼正确位置，记录错题后可再试。", "warning");
       ctx.addError({
@@ -217,11 +225,11 @@ async function renderMapQuiz(host, ctx, kind, title, subtitle) {
   svg.addEventListener("click", (event) => {
     const physicalNode = event.target.closest("[data-feature]");
     if (physicalNode) { choosePhysical(physicalNode); return; }
-    const node = event.target.closest(".map-region");
+    const node = event.target.closest(".map-region, .map-region-marker");
     if (node) choose(node);
   });
   svg.addEventListener("pointermove", (event) => {
-    const node = event.target.closest(".map-region") || event.target.closest("[data-feature]");
+    const node = event.target.closest(".map-region, .map-region-marker") || event.target.closest("[data-feature]");
     if (!node) { tooltip.hidden = true; return; }
     const rect = svg.getBoundingClientRect();
     tooltip.hidden = false;
@@ -276,7 +284,7 @@ export async function renderLabeling(host, ctx) {
     total = 0;
     attempts = 0;
     labels = [...features].sort(() => Math.random() - 0.5).slice(0, 5);
-    svg.querySelectorAll(".map-region").forEach((node) => node.classList.remove("is-correct", "is-wrong"));
+    svg.querySelectorAll(".map-region, .map-region-marker").forEach((node) => node.classList.remove("is-correct", "is-wrong"));
     pool.innerHTML = labels.map((feature) => `<button type="button" class="subject-drag-label" draggable="true" data-id="${escapeHTML(feature.properties.id)}">${escapeHTML(feature.properties.name)}</button>`).join("");
     updateScore();
     feedbackNode.hidden = true;
@@ -305,12 +313,12 @@ export async function renderLabeling(host, ctx) {
     const feature = features.find((item) => item.properties.id === selected);
     if (id === selected) {
       placed += 1;
-      svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.classList.add("is-correct");
+      svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach((node) => node.classList.add("is-correct"));
       pool.querySelector(`[data-id="${CSS.escape(id)}"]`)?.classList.add("is-placed");
       setFeedback(host, "#label-feedback", `正确：${feature.properties.name}。`, "success");
       selected = null;
     } else {
-      svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.classList.add("is-wrong");
+      svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach((node) => node.classList.add("is-wrong"));
       setFeedback(host, "#label-feedback", `这里是${feature?.properties?.name || id}，再找找。`, "warning");
       ctx.addError({
         subject: "地理",
@@ -330,7 +338,7 @@ export async function renderLabeling(host, ctx) {
   }
 
   svg.addEventListener("click", (event) => {
-    const node = event.target.closest(".map-region");
+    const node = event.target.closest(".map-region, .map-region-marker");
     if (node) attempt(node.dataset.id);
   });
   svg.addEventListener("dragover", (event) => event.preventDefault());

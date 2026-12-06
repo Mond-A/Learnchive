@@ -31,6 +31,8 @@ The release also includes a privacy-file audit so local environment files, datab
 - Added a two-column editor/history layout that collapses to one column on tablet and mobile.
 - Added visible AI mode badges and a demo warning from the existing AI display layer.
 - Mobile page-level horizontal overflow was verified at 390px.
+- Moved the **试卷分析** entry from the error-review page to the grade-analysis page.
+- Added the same **试卷分析** entry to the AI Grading page.
 
 ## Technical Improvements
 
@@ -44,6 +46,7 @@ The release also includes a privacy-file audit so local environment files, datab
 - Error-book records are user-scoped and reuse the existing error-review module.
 - No new frontend framework, build step or runtime CDN was introduced.
 - Fixed an edge case where an implicit 25-minute study session completed just after midnight could be dated to the previous day.
+- Improved demo-mode numeric grading so a correct final numeric answer such as `7` is credited even when the reference also contains intermediate numbers; incorrect numeric answers still receive a zero and remain clearly labelled as demo-only.
 
 ## Privacy Audit
 
@@ -60,8 +63,8 @@ The release archive contains only tracked application source, public learning da
 
 ## Testing
 
-- Backend: **191 passed**, 0 failed, 0 skipped.
-- New AI Grading tests: 3 passed.
+- Backend: **192 passed**, 0 failed, 0 skipped.
+- New AI Grading tests: 4 passed.
 - JavaScript syntax: **56 files, 0 failures**.
 - Python `compileall`: passed.
 - `git diff --check`: passed.
@@ -94,8 +97,8 @@ Natural Earth geography data is public domain. No unlicensed third-party code wa
 
 ## Known Issues
 
-- Demo-mode grading uses a local word-overlap heuristic and is intentionally approximate; it can return a low or zero score and must not be treated as a real grade.
+- Demo-mode grading uses a local word-overlap/numeric-final-value heuristic and is intentionally approximate; incorrect answers can still return a zero score and must not be treated as a real grade.
 - Live AI grading requires a configured provider and has not been re-validated in a production-key environment.
-- The existing China map dataset still contains 31 provincial-level units and requires a compliance review before production map use.
+- The China map dataset now contains 34 provincial-level units including Hong Kong, Macao and Taiwan, sourced from public-domain Natural Earth and geoBoundaries data. A final boundary and map-management compliance review is still required before production map use.
 - The page uses the current completed-task model: there is no per-question homework data model yet; users supply the question/reference answer in the form.
 - Real touch-device testing was not performed; responsive checks used 390px mobile and 1440px desktop browser viewports.

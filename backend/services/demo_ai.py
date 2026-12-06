@@ -578,7 +578,35 @@ def generate_questions_demo(payload: dict) -> dict:
     }
 
 
+def _math_final_number(value: str):
+    text = (
+        value.replace("×", "*")
+        .replace("÷", "/")
+        .replace("−", "-")
+        .replace("＝", "=")
+        .lower()
+    )
+    if not re.search(r"[=+\-*/]", text):
+        return None
+    rhs = text.rsplit("=", 1)[-1] if "=" in text else text
+    numbers = re.findall(r"-?\d+(?:\.\d+)?", rhs)
+    if not numbers:
+        return None
+    try:
+        return float(numbers[-1])
+    except ValueError:
+        return None
+
+
 def _overlap_ratio(point: str, student: str) -> float:
+    target_number = _math_final_number(point)
+    if target_number is not None:
+        student_numbers = re.findall(r"-?\d+(?:\.\d+)?", student)
+        if student_numbers:
+            try:
+                return 1.0 if float(student_numbers[-1]) == target_number else 0.0
+            except ValueError:
+                pass
     english_point = re.findall(r"[A-Za-z]+", point.lower())
     if len(english_point) >= 2:
         student_tokens = set(re.findall(r"[A-Za-z]+", student.lower()))

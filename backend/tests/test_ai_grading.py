@@ -97,3 +97,35 @@ def test_grade_rejects_incomplete_task_and_lists_history(client):
     history = client.get("/api/ai-grading/history?limit=20")
     assert history.status_code == 200
     assert "sessions" in history.get_json()["data"]
+
+
+def test_demo_numeric_answer_gets_credit(client):
+    correct = client.post(
+        "/api/ai-grading/grade",
+        json={
+            "subject": "数学",
+            "question": "已知 f(x)=2x+1，求 f(3)。",
+            "reference_answer": "f(3)=2×3+1=7。",
+            "student_answer": "7",
+            "max_score": 10,
+            "add_to_errors": False,
+            "demo": True,
+        },
+    )
+    assert correct.status_code == 201, correct.get_json()
+    assert correct.get_json()["data"]["session"]["score"] == 10
+
+    wrong = client.post(
+        "/api/ai-grading/grade",
+        json={
+            "subject": "数学",
+            "question": "已知 f(x)=2x+1，求 f(3)。",
+            "reference_answer": "f(3)=2×3+1=7。",
+            "student_answer": "6",
+            "max_score": 10,
+            "add_to_errors": False,
+            "demo": True,
+        },
+    )
+    assert wrong.status_code == 201, wrong.get_json()
+    assert wrong.get_json()["data"]["session"]["score"] == 0
